@@ -73,7 +73,7 @@ democratic-csi:
 
       httpConnection:
         protocol: http
-        host: 192.168.240.111
+        host: 192.168.240.112
         port: 80
         # use only 1 of apiKey or username/password
         # if both are present, apiKey is preferred
@@ -125,7 +125,7 @@ democratic-csi:
       iscsi:
         # targetPortal: "192.168.1.111:3260"
         # for multipath
-        targetPortals: ["192.168.240.111:3260"] # [ "server[:port]", "server[:port]", ... ]
+        targetPortals: ["192.168.240.112:3260"] # [ "server[:port]", "server[:port]", ... ]
         # leave empty to omit usage of -I with iscsiadm
         # interface: eth0
 

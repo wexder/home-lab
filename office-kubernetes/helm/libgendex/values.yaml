@@ -9,6 +9,6 @@ libgendex:
     library:
       nfs:
         enabled: true
-        server: "192.168.240.111"
+        server: "192.168.240.112"
         path: "/mnt/main_pool/private/media/ebooks"
         readOnly: false

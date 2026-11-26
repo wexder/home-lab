@@ -15,5 +15,5 @@ spec:
     - nfsvers=4.1
   nfs:
     path: /mnt/main_pool/private/media/photos
-    server: 192.168.240.111
+    server: 192.168.240.112
 

@@ -23,12 +23,12 @@ spec:
       volumes:
         - name: sonarr-media
           nfs:
-            server: 192.168.240.111
+            server: 192.168.240.112
             path: /mnt/main_pool/private/media/shows
             readOnly: false
         - name: sonarr-downloads
           nfs:
-            server: 192.168.240.111
+            server: 192.168.240.112
             path: /mnt/main_pool/private/downloads
             readOnly: false
         - name: tmp-config
