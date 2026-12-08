@@ -1,0 +1,29 @@
+# OpenStack cloud controller manager (datacenter-lab, project k8s, user k8s-ccm).
+openstack-cloud-controller-manager:
+  # Only initializes the nodes on OpenStack (kubelet --cloud-provider=external,
+  # Talos cluster.externalCloudProvider): provider ID, addresses, zone and
+  # instance-type labels, removes the uninitialized taint. Nodes without that
+  # taint (the old XCP-ng nodes) are left alone.
+  # Not yet, while the cluster spans both networks:
+  # - cloud-node-lifecycle deletes nodes it cannot find in OpenStack, i.e.
+  #   every old node;
+  # - service would compete with MetalLB for LoadBalancer services (later:
+  #   Octavia, provider ovn);
+  # - route is unused (Cilium routes pod traffic itself).
+  enabledControllers:
+    - cloud-node
+
+  # cloud.conf from a SealedSecret (templates/cloud-config.yaml), made by
+  # `nix run .#k8s-ccm-credentials` in datacenter-lab and sealed with kubeseal.
+  secret:
+    enabled: true
+    create: false
+    name: cloud-config
+
+  cluster:
+    name: home-lab
+
+  # Talos has no flexvolume dir or /etc/kubernetes/pki on the host; the CCM
+  # needs neither.
+  extraVolumes: []
+  extraVolumeMounts: []

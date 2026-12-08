@@ -1,0 +1,10 @@
+apiVersion: v2
+name: openstack-ccm
+description: OpenStack cloud controller manager for the Talos nodes on OpenStack
+type: application
+version: 1.0.0
+dependencies:
+- name: openstack-cloud-controller-manager
+  # Same minor as Kubernetes (v1.32).
+  version: 2.32.0
+  repository: https://kubernetes.github.io/cloud-provider-openstack
