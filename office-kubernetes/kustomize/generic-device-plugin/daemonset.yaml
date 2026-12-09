@@ -1,0 +1,72 @@
+# Offers host devices to pods as extended resources
+# (github.com/squat/generic-device-plugin).
+#
+# devic.es/amd-gpu: the render node of the RX 580 passed through to
+# k8s-gpu-1 (datacenter-lab flavor k8s.gpu, Talos patch
+# talos/openstack/gpu-worker.patch.yaml), for VA-API transcoding (Jellyfin).
+# In that VM renderD128 is the virtio display (PCI 00:02.0) and the RX 580
+# (00:05.0, amdgpu loaded as a module, so later) is renderD129. It keeps that
+# name in the pod: libdrm/Mesa look the device up by its minor number, so a
+# renamed node (e.g. renderD128) fails with "Failed to a DRM display". Point
+# Jellyfin's VA-API device at /dev/dri/renderD129. (The /dev/dri/by-path links
+# would be stable names, but container runtimes reject symlinks as devices.)
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: generic-device-plugin
+  labels:
+    app: generic-device-plugin
+spec:
+  selector:
+    matchLabels:
+      app: generic-device-plugin
+  template:
+    metadata:
+      labels:
+        app: generic-device-plugin
+    spec:
+      priorityClassName: system-node-critical
+      nodeSelector:
+        gpu.home-lab/amd: polaris
+      tolerations:
+        - operator: Exists
+          effect: NoExecute
+        - operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: generic-device-plugin
+          image: ghcr.io/squat/generic-device-plugin:latest
+          imagePullPolicy: Always
+          args:
+            - --domain=devic.es
+            - --device
+            - |
+              name: amd-gpu
+              groups:
+                # One pod at a time gets the GPU.
+                - count: 1
+                  paths:
+                    - path: /dev/dri/renderD129
+          resources:
+            requests:
+              cpu: 10m
+              memory: 20Mi
+            limits:
+              memory: 64Mi
+          ports:
+            - containerPort: 8080
+              name: http
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: device-plugins
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: dev
+              mountPath: /dev
+      volumes:
+        - name: device-plugins
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+        - name: dev
+          hostPath:
+            path: /dev
