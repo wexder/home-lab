@@ -56,6 +56,11 @@ spec:
           # Memory limit exempts the pod from the Talos userspace OOM controller.
           limits:
             memory: 4Gi
+            # RX 580 render node for VA-API transcoding (kustomize/
+            # generic-device-plugin): /dev/dri/renderD129, set as the VA-API
+            # device in Jellyfin's playback settings. Only k8s-gpu-1 on tower02
+            # has it, so Jellyfin runs there and is down while tower02 is.
+            devic.es/amd-gpu: 1
         startupProbe:
           httpGet:
             path: /health
