@@ -39,10 +39,21 @@ spec:
             items:
             - key: config.xml
               path: config.xml
+      # sonarr rewrites config.xml on start; a ConfigMap subPath mount is read-only,
+      # so seed a writable copy into the emptyDir instead.
+      initContainers:
+        - name: seed-config
+          image: ghcr.io/home-operations/sonarr:rolling
+          command: ["cp", "/seed/config.xml", "/config/config.xml"]
+          volumeMounts:
+            - mountPath: /seed
+              name: config-xml
+              readOnly: true
+            - mountPath: /config
+              name: tmp-config
       containers:
         - name: sonarr
           image: ghcr.io/home-operations/sonarr:rolling
-          command:   
           ports:
             - containerPort: 8989
               name: http
@@ -56,8 +67,6 @@ spec:
               value: "5432"
             - name: SONARR__POSTGRES__USER
               value: sonarr
-            - name: SONARR__POSTGRES__HOST
-              value: main-psql-rw.postgres.svc.cluster.local
             - name: SONARR__POSTGRES__MAINDB
               value: sonarr-main
             - name: SONARR__LOG__DBENABLED
@@ -65,17 +74,10 @@ spec:
           volumeMounts:
             - mountPath: /downloads
               name: sonarr-downloads
-              readonly: false
             - mountPath: /shows/
               name: sonarr-media
-              readonly: false
-            - mountPath: /config/config.xml
-              subPath: config.xml
-              name: config-xml
-              readonly: true
             - mountPath: /config/
               name: tmp-config
-              readonly: false
           resources:
             requests:
               cpu: 100m
