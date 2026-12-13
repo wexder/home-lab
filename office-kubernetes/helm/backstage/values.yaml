@@ -46,7 +46,9 @@ backstage:
       registry: ghcr.io
 
       # -- Backstage image repository
-      repository: backstage/backstage
+      # Own app (home-lab/backstage), built by .github/workflows/backstage.yaml,
+      # which also rewrites the tag below to the commit it built.
+      repository: wexder/backstage
 
       # -- Backstage image tag (immutable tags are recommended)
       tag: latest
@@ -89,7 +91,8 @@ backstage:
     command: ["node", "packages/backend"]
 
     # -- Backstage container command arguments
-    args: []
+    # The image's own config first; the chart appends the appConfig below.
+    args: ["--config", "app-config.yaml", "--config", "app-config.production.yaml"]
 
     # -- Extra app configuration files to inline into command arguments
     extraAppConfig: []
@@ -98,7 +101,15 @@ backstage:
     extraContainers: []
 
     # -- Backstage container environment variables
-    extraEnvVars: []
+    extraEnvVars:
+      # Argo CD API token of the read-only "backstage" account; optional so the
+      # pod starts before the SealedSecret exists (see README.md).
+      - name: ARGOCD_AUTH_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: backstage-argocd
+            key: ARGOCD_AUTH_TOKEN
+            optional: true
 
     # -- Backstage container environment variables from existing ConfigMaps
     extraEnvVarsCM: []
@@ -224,53 +235,95 @@ backstage:
     appConfig:
       app:
         baseUrl: https://backstage.k8s.local-k8s.tech
-        title: Backstage
+        title: Home-lab Backstage
         packages: all
-
+      organization:
+        name: home-lab
       auth:
         providers:
           guest:
             dangerouslyAllowOutsideDevelopment: true
-
       backend:
         baseUrl: https://backstage.k8s.local-k8s.tech
         listen:
           port: 7007
-
         database:
           client: pg
-
-          # Do NOT let Backstage create databases.
           ensureExists: false
-
-          # Explicit for clarity; this is the normal/default mode.
           pluginDivisionMode: database
-
-          # Shared PostgreSQL server connection settings.
           connection:
             host: ${POSTGRES_HOST}
             port: ${POSTGRES_PORT}
             user: ${POSTGRES_USER}
             password: ${POSTGRES_PASSWORD}
-
-          # Map Backstage plugin IDs to the databases
-          # that have already been provisioned.
           plugin:
             catalog:
               connection:
                 database: backstage_catalog
-
             auth:
               connection:
                 database: backstage_auth
-
             scaffolder:
               connection:
                 database: backstage_scaffolder
-
             search:
               connection:
                 database: backstage_search
+
+      # The cluster Backstage runs in, read with its own ServiceAccount
+      # (bound to the built-in "view" ClusterRole: no Secrets).
+      kubernetes:
+        serviceLocatorMethod:
+          type: multiTenant
+        clusterLocatorMethods:
+          - type: config
+            clusters:
+              - name: home-lab
+                url: https://kubernetes.default.svc
+                authProvider: serviceAccount
+                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+
+      # One catalog Component per workload, grouped into a System per namespace.
+      kubernetesIngestor:
+        mappings:
+          namespaceModel: default
+          nameModel: name-namespace
+          titleModel: name
+          systemModel: namespace
+          referencesNamespaceModel: default
+        components:
+          enabled: true
+          taskRunner:
+            frequency: 10
+            timeout: 600
+          excludedNamespaces:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+        crossplane:
+          enabled: false
+        kro:
+          enabled: false
+        argoIntegration: true
+
+      argocd:
+        appLocatorMethods:
+          - type: config
+            instances:
+              - name: home-lab
+                url: http://argocd-server.argocd.svc.cluster.local
+                token: ${ARGOCD_AUTH_TOKEN}
+
+      catalog:
+        rules:
+          - allow: [Component, System, API, Resource, Location, Domain, Group, User, Template]
+        locations: []
+
+  # Own ServiceAccount: the Kubernetes plugin and the ingestor use its token
+  # (bound to the "view" ClusterRole in templates/rbac.yaml).
+  serviceAccount:
+    create: true
+    name: backstage
 
   postgresql:
     enabled: false

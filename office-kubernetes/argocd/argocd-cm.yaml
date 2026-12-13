@@ -13,3 +13,6 @@ data:
        - CiliumIdentity
      clusters:
        - "*"
+  # Read-only API account for Backstage's Argo CD plugin (no UI login; token
+  # generated once: see office-kubernetes/helm/backstage/README.md).
+  accounts.backstage: apiKey

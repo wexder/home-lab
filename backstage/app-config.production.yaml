@@ -1,0 +1,31 @@
+# Production settings baked into the image. Everything specific to the
+# home-lab deployment (URLs, database layout, clusters, Argo CD) lives in the
+# Helm values: office-kubernetes/helm/backstage/values.yaml (appConfig).
+app:
+  baseUrl: http://localhost:7007
+
+backend:
+  baseUrl: http://localhost:7007
+  listen: ':7007'
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+
+auth:
+  providers:
+    guest: {}
+
+techdocs:
+  builder: local
+  generator:
+    runIn: local
+  publisher:
+    type: local
+
+catalog:
+  # No example data in production; locations come from the Helm values.
+  locations: []

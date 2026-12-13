@@ -1,0 +1,14 @@
+# Read-only access to the cluster for the Kubernetes plugin and the
+# Kubernetes ingestor. "view" excludes Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: backstage-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: backstage
+    namespace: backstage
