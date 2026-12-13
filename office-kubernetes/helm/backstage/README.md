@@ -20,9 +20,9 @@ Local run: `cd backstage && yarn install && yarn start` (Node 24).
 
 | Integration | Access |
 |---|---|
-| Kubernetes plugin + ingestor (one Component per workload, System = namespace) | ServiceAccount `backstage`, ClusterRole `view` (no Secrets) — `templates/rbac.yaml` |
+| Kubernetes plugin + ingestor (one Component per workload, System = namespace) | ServiceAccount `backstage`, ClusterRole `view` (no Secrets) plus read on CRDs — `templates/rbac.yaml` |
 | Argo CD plugin | local account `backstage` (apiKey only, `role:readonly`) — `office-kubernetes/argocd/argocd-{cm,rbac-cm}.yaml` |
-| Database | CNPG `main-psql`, one database per plugin (`kustomize/postgres/databases/backstage.yaml`) |
+| Database | CNPG `main-psql`, one database per plugin (`kustomize/postgres/databases/backstage.yaml`): **a new backend plugin needs its `backstage_plugin_<id>` database there first**, or the backend does not start |
 
 ## Argo CD token (once, after the argocd account change is synced)
 

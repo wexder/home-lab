@@ -191,3 +191,25 @@ spec:
   owner: backstage
   cluster:
     name: main-psql
+---
+# Backstage runs with pluginDivisionMode: database and ensureExists: false,
+# so every new backend plugin needs its database here first.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: psql-backstage-plugin-events
+spec:
+  name: backstage_plugin_events
+  owner: backstage
+  cluster:
+    name: main-psql
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: psql-backstage-plugin-argocd
+spec:
+  name: backstage_plugin_backstage-community-argocd
+  owner: backstage
+  cluster:
+    name: main-psql
