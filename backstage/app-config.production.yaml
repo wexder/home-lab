@@ -6,7 +6,10 @@ app:
 
 backend:
   baseUrl: http://localhost:7007
-  listen: ':7007'
+  # Object form: the Helm chart sets backend.listen.port, and Backstage
+  # cannot merge a string with an object.
+  listen:
+    port: 7007
   database:
     client: pg
     connection:
