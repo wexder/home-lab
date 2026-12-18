@@ -27,15 +27,21 @@ Local run: `cd backstage && yarn install && yarn start` (Node 24).
 ## Argo CD token (once, after the argocd account change is synced)
 
 ```bash
-argocd login argocd.k8s.local-k8s.tech --grpc-web --username admin
-argocd account generate-token --account backstage --grpc-web | tr -d '\n' \
-  | kubectl create secret generic backstage-argocd -n backstage \
-      --from-file=ARGOCD_AUTH_TOKEN=/dev/stdin --dry-run=client -o yaml \
-  | kubeseal --controller-namespace sealed-secrets \
-      --controller-name sealed-secrets-controller -o yaml \
-  > office-kubernetes/helm/backstage/templates/argocd-token.yaml
+office-kubernetes/helm/backstage/argocd-token.sh
 ```
+
+It asks for the admin password and uses ArgoCD's REST API through the
+gateway. The `argocd` CLI does not work there (its gRPC-web login gets a
+404), and `kubectl port-forward` drops after the first reset connection.
 
 Commit and push the SealedSecret, then restart Backstage
 (`kubectl -n backstage rollout restart deploy/backstage`): the env var is
 optional, so the pod ran without it until now.
+
+## Patched ingestor
+
+`.yarn/patches/@terasky-backstage-plugin-kubernetes-ingestor-*.patch`: the
+ingestor names StatefulSets, DaemonSets and CronJobs "Statefulset" etc., so
+they never got a `backstage.io/kubernetes-label-selector` and their
+Kubernetes tab stayed empty. Check whether a newer release fixes it before
+upgrading (`KubernetesDataProvider`, the `kind:` fallback); then drop the patch.
