@@ -47,7 +47,7 @@
     "@backstage/plugin-signals-backend": "^0.3.21",
     "@backstage/plugin-techdocs-backend": "^2.4.3",
     "@backstage/plugin-user-settings-backend": "^0.4.9",
-    "@terasky/backstage-plugin-kubernetes-ingestor": "^4.3.0",
+    "@terasky/backstage-plugin-kubernetes-ingestor": "patch:@terasky/backstage-plugin-kubernetes-ingestor@npm%3A4.3.0#~/.yarn/patches/@terasky-backstage-plugin-kubernetes-ingestor-npm-4.3.0-8ad262bb10.patch",
     "app": "link:../app",
     "better-sqlite3": "^12.0.0",
     "node-gyp": "^10.0.0",

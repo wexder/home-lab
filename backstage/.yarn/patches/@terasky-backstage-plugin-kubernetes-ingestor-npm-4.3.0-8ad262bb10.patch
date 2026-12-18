@@ -1,0 +1,13 @@
+diff --git a/dist/providers/KubernetesDataProvider.cjs.js b/dist/providers/KubernetesDataProvider.cjs.js
+index f68fd019cd976cb2ffd0ae737e5a5919b9d62237..d8ebff03663ee7f62dc6ad3ea4fd1e011d1ce4ea 100644
+--- a/dist/providers/KubernetesDataProvider.cjs.js
++++ b/dist/providers/KubernetesDataProvider.cjs.js
+@@ -168,7 +168,7 @@ class KubernetesDataProvider {
+           return resources.map((resource) => ({
+             ...resource,
+             apiVersion: `${type.group}/${type.apiVersion}`,
+-            kind: resource.kind || type.plural.charAt(0).toUpperCase() + type.plural.slice(1, -1),
++            kind: resource.kind || ({ statefulsets: "StatefulSet", daemonsets: "DaemonSet", cronjobs: "CronJob", replicasets: "ReplicaSet" })[type.plural] || type.plural.charAt(0).toUpperCase() + type.plural.slice(1, -1),
+             ...type.defaultType && { workloadType: type.defaultType },
+             ...type.ingestAsResources !== void 0 && { ingestAsResources: type.ingestAsResources }
+           }));

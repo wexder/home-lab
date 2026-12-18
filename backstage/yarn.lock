@@ -11165,7 +11165,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@terasky/backstage-plugin-kubernetes-ingestor@npm:^4.3.0":
+"@terasky/backstage-plugin-kubernetes-ingestor@npm:4.3.0":
   version: 4.3.0
   resolution: "@terasky/backstage-plugin-kubernetes-ingestor@npm:4.3.0"
   dependencies:
@@ -11192,6 +11192,36 @@ __metadata:
     pluralize: "npm:^8.0.0"
     winston: "npm:^3.2.1"
   checksum: 10c0/37ef3af6eeeed2bc74b67ddde40ff2ca5f0a2286b3199d87f91a62b7319edd649bfa6052c2dfb39d5f4efd42cac141a6907cebc7274527003a65aca9b08bd54d
+  languageName: node
+  linkType: hard
+
+"@terasky/backstage-plugin-kubernetes-ingestor@patch:@terasky/backstage-plugin-kubernetes-ingestor@npm%3A4.3.0#~/.yarn/patches/@terasky-backstage-plugin-kubernetes-ingestor-npm-4.3.0-8ad262bb10.patch":
+  version: 4.3.0
+  resolution: "@terasky/backstage-plugin-kubernetes-ingestor@patch:@terasky/backstage-plugin-kubernetes-ingestor@npm%3A4.3.0#~/.yarn/patches/@terasky-backstage-plugin-kubernetes-ingestor-npm-4.3.0-8ad262bb10.patch::version=4.3.0&hash=2b9785"
+  dependencies:
+    "@backstage/backend-defaults": "npm:^0.18.1"
+    "@backstage/backend-plugin-api": "npm:^1.11.0"
+    "@backstage/catalog-client": "npm:^1.16.3"
+    "@backstage/catalog-model": "npm:^1.10.2"
+    "@backstage/config": "npm:^1.3.10"
+    "@backstage/core-plugin-api": "npm:^1.12.11"
+    "@backstage/plugin-catalog-import": "npm:^0.13.19"
+    "@backstage/plugin-catalog-node": "npm:^2.2.6"
+    "@backstage/plugin-events-node": "npm:^0.4.27"
+    "@backstage/plugin-kubernetes": "npm:^0.12.24"
+    "@backstage/plugin-kubernetes-backend": "npm:^0.21.12"
+    "@backstage/plugin-kubernetes-common": "npm:^0.9.14"
+    "@backstage/plugin-kubernetes-node": "npm:^0.4.9"
+    "@backstage/plugin-permission-common": "npm:^0.9.12"
+    "@backstage/plugin-signals-node": "npm:^0.2.6"
+    "@types/pluralize": "npm:^0.0.33"
+    express: "npm:^4.17.1"
+    express-promise-router: "npm:^4.1.1"
+    js-yaml: "npm:^4.1.0"
+    node-fetch: "npm:^2.7.0"
+    pluralize: "npm:^8.0.0"
+    winston: "npm:^3.2.1"
+  checksum: 10c0/d58ec6239620208af79cdaa5fdf98e0aa8ac33f4616560438c465a32c221f4bd84283564cd4d51e8457085f7c3bdf7d9c85bda2255f1d1879400ff51364dcb32
   languageName: node
   linkType: hard
 
@@ -13769,7 +13799,7 @@ __metadata:
     "@backstage/plugin-signals-backend": "npm:^0.3.21"
     "@backstage/plugin-techdocs-backend": "npm:^2.4.3"
     "@backstage/plugin-user-settings-backend": "npm:^0.4.9"
-    "@terasky/backstage-plugin-kubernetes-ingestor": "npm:^4.3.0"
+    "@terasky/backstage-plugin-kubernetes-ingestor": "patch:@terasky/backstage-plugin-kubernetes-ingestor@npm%3A4.3.0#~/.yarn/patches/@terasky-backstage-plugin-kubernetes-ingestor-npm-4.3.0-8ad262bb10.patch"
     app: "link:../app"
     better-sqlite3: "npm:^12.0.0"
     node-gyp: "npm:^10.0.0"

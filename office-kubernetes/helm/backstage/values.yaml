@@ -282,6 +282,9 @@ backstage:
                 url: https://kubernetes.default.svc
                 authProvider: serviceAccount
                 caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                # No metrics-server in the cluster: skip pod CPU/memory, or
+                # every Kubernetes tab shows a 403 on metrics.k8s.io.
+                skipMetricsLookup: true
 
       # One catalog Component per workload, grouped into a System per namespace.
       kubernetesIngestor:
