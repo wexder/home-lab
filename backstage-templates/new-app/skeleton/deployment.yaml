@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${{ values.name }}
+  labels:
+    app: ${{ values.name }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 1
+{%- if values.storage %}
+  # One writer for the iSCSI volume: stop the old pod before the new one.
+  strategy:
+    type: Recreate
+{%- endif %}
+  selector:
+    matchLabels:
+      app: ${{ values.name }}
+  template:
+    metadata:
+      labels:
+        app: ${{ values.name }}
+    spec:
+{%- if values.storage %}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ${{ values.name }}-iscsi
+{%- endif %}
+      containers:
+        - name: ${{ values.name }}
+          image: ${{ values.image }}
+          ports:
+            - name: http
+              containerPort: ${{ values.port }}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+{%- if values.storage %}
+          volumeMounts:
+            - name: data
+              mountPath: ${{ values.mountPath }}
+{%- endif %}

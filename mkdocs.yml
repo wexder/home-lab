@@ -1,0 +1,10 @@
+site_name: Home-lab cluster
+site_description: How the home-lab Kubernetes cluster is built and how to run apps on it.
+docs_dir: docs
+nav:
+  - Overview: index.md
+  - Apps: apps.md
+  - Adding an app: new-app.md
+  - Backstage: backstage.md
+plugins:
+  - techdocs-core

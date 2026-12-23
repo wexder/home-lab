@@ -110,6 +110,15 @@ backstage:
             name: backstage-argocd
             key: ARGOCD_AUTH_TOKEN
             optional: true
+      # GitHub token (fine-grained, home-lab only): reads the repo for the
+      # catalog and TechDocs, opens pull requests from templates. Optional
+      # like the one above (see README.md, github-token.sh).
+      - name: GITHUB_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: backstage-github
+            key: GITHUB_TOKEN
+            optional: true
 
     # -- Backstage container environment variables from existing ConfigMaps
     extraEnvVarsCM: []
@@ -299,10 +308,21 @@ backstage:
           taskRunner:
             frequency: 10
             timeout: 600
+          # Cluster plumbing and operators: not apps anyone looks up here.
+          # Databases (postgres, mysql, valkey) and garage stay: apps use them.
           excludedNamespaces:
             - kube-system
             - kube-public
             - kube-node-lease
+            - argocd
+            - cert-manager
+            - cnpg-system
+            - csi
+            - device-plugins
+            - envoy-gateway
+            - mysql-operator
+            - openstack-ccm
+            - sealed-secrets
         crossplane:
           enabled: false
         kro:
@@ -320,7 +340,16 @@ backstage:
       catalog:
         rules:
           - allow: [Component, System, API, Resource, Location, Domain, Group, User, Template]
-        locations: []
+        # This repo's catalog-info.yaml: the home-lab docs (TechDocs), the
+        # owner group and the software templates. Re-read every few minutes.
+        locations:
+          - type: url
+            target: https://github.com/wexder/home-lab/blob/feature/rework-to-nix/catalog-info.yaml
+
+      integrations:
+        github:
+          - host: github.com
+            token: ${GITHUB_TOKEN}
 
   # Own ServiceAccount: the Kubernetes plugin and the ingestor use its token
   # (bound to the "view" ClusterRole in templates/rbac.yaml).

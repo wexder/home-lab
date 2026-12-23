@@ -1,0 +1,40 @@
+# Backstage catalog entry point for this repository (registered in
+# office-kubernetes/helm/backstage/values.yaml, catalog.locations).
+# Apps running in the cluster are not listed here: the Kubernetes ingestor
+# adds one Component per workload by itself.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: home-lab
+  description: Owner of the home-lab cluster and its apps.
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: home-lab
+  title: Home-lab cluster (GitOps repo)
+  description: Talos Kubernetes cluster on the OpenStack lab, managed by ArgoCD from this repository.
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    github.com/project-slug: wexder/home-lab
+  links:
+    - url: https://argocd.k8s.local-k8s.tech
+      title: ArgoCD
+    - url: https://github.com/wexder/home-lab/tree/feature/rework-to-nix
+      title: Repository
+spec:
+  type: infrastructure
+  lifecycle: production
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: home-lab-templates
+  description: Software templates (Create in Backstage).
+spec:
+  targets:
+    - ./backstage-templates/new-app/template.yaml

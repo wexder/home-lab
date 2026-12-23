@@ -38,6 +38,21 @@ Commit and push the SealedSecret, then restart Backstage
 (`kubectl -n backstage rollout restart deploy/backstage`): the env var is
 optional, so the pod ran without it until now.
 
+## GitHub token (catalog, TechDocs, templates)
+
+Backstage reads `catalog-info.yaml`, `docs/` and `backstage-templates/` from
+GitHub and opens pull requests from the "New app" template. Create a
+fine-grained token (repository access: only `wexder/home-lab`; permissions:
+Contents and Pull requests read/write), then:
+
+```bash
+office-kubernetes/helm/backstage/github-token.sh
+```
+
+Commit and push `templates/github-token.yaml`, then restart Backstage. Without
+the token the public repo is still read anonymously (60 requests/hour), but
+templates cannot open pull requests.
+
 ## Patched ingestor
 
 `.yarn/patches/@terasky-backstage-plugin-kubernetes-ingestor-*.patch`: the
