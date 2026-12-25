@@ -342,9 +342,12 @@ backstage:
           - allow: [Component, System, API, Resource, Location, Domain, Group, User, Template]
         # This repo's catalog-info.yaml: the home-lab docs (TechDocs), the
         # owner group and the software templates. Re-read every few minutes.
+        # %252F: the slash in the branch name, encoded twice. With a plain
+        # slash (or %2F) Backstage takes "feature" as the branch: TechDocs and
+        # templates fail, and so does the catalog once GITHUB_TOKEN is set.
         locations:
           - type: url
-            target: https://github.com/wexder/home-lab/blob/feature/rework-to-nix/catalog-info.yaml
+            target: https://github.com/wexder/home-lab/blob/feature%252Frework-to-nix/catalog-info.yaml
 
       integrations:
         github:
