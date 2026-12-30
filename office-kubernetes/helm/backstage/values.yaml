@@ -51,7 +51,7 @@ backstage:
       repository: wexder/backstage
 
       # -- Backstage image tag (immutable tags are recommended)
-      tag: "7c7eba525954"
+      tag: "728c7c88ce69"
 
       # -- Backstage image digest (digest takes precedence over image tag)
       digest: ""
