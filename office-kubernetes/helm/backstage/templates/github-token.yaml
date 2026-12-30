@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: backstage-github
+  namespace: backstage
+spec:
+  encryptedData:
+    GITHUB_TOKEN: AgCIJA/DdEWljAGsy64HK1sWak5JNT2fmNir3nC6hWWgLYp7R5I9lJOfBQL56tUrYNbNqYmSJQCTiE6rqy6+anXVB0alCZgJ2RXm1vFh7Gq3ismuK1OZQV7C3u4tTNhmXObMGeWvPD3cnEQyPZLnHJNa/kbc0mvRQVnTkUWgZjjSHEXc5WlK8ICsFX4w9nULclyRcpWcFJWcsVzzbV9M84Aa7XreVp8JIRTfAK221ndGNTCLI+MW3WO+trrAnZZzPGXTtCIdiELt4hYe3aS1GriU9HVt0+THK/BP4sx6GWCxFO8ohkHgD2dNIuPQAR/w985KUM3o6DsXV/3yi6Q6IgC9ZwAmPMn9lkrl6Vo763TbP0Gjj7R+fCmGWjubBxKxFiBuNwj1/STyQZ60TBblxEbZNHwgkXuZeumDpM2NvLb+JCHD9BQXcWac6LbfwMzaC2KfMeZ7yo+nNmxWctRc7k+CETRq5Hw6qbaGuhHgvlFceea+TsI3tNLvkxzKda8vLr4Efie7WW34fx51VTcRhBVAjmzQkaEiG98RnTH/gm/0/gjroa2Z+9uNYbq7Mm/g9edeYU9EPCJ0MEPLs5f096zKY0qZ5IXlGd+0eeVXiesMR8UXwDt6UH9WTaUWfc/9hqi2K+VtbVMhrON4KSF3dMGPJGor42SLwDUARVulRyKrcM9geNjkGhIU7uTyyPF7+z0JzxOgcM9QbQ8JEBKQ8VOftVKEtYLmOAQRntNEHnsfekItGCzjj/BM6vB/r/QDLzt6pKqXzbQoIWNXlmdTfJt9j5txq3+s6VqiT5gBLJfxRACNItEe0coPZd3zZcg=
+  template:
+    metadata:
+      name: backstage-github
+      namespace: backstage
