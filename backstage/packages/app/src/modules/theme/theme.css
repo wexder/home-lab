@@ -1,0 +1,56 @@
+/* Colors and font of @backstage/ui, to match the Material UI palette in themes.ts. */
+[data-theme-mode='dark'][data-theme-name='home-lab-dark'] {
+  --bui-font-regular: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans',
+    sans-serif;
+  --bui-bg-app: #0b1220;
+  --bui-bg-neutral-1: #141d2f;
+  --bui-bg-neutral-2: #1c2740;
+  --bui-bg-neutral-3: #26334f;
+  --bui-bg-neutral-4: #31405f;
+  --bui-fg-primary: #e6edf7;
+  --bui-fg-secondary: #9aa8bf;
+  --bui-border-1: #26334f;
+  --bui-border-2: #3a4a6b;
+  --bui-ring: #2dd4bf;
+  --bui-accent-bg: #2dd4bf;
+  --bui-accent-bg-hover: #5eead4;
+  --bui-accent-fg: #04221e;
+  --bui-bg-solid: #2dd4bf;
+  --bui-bg-solid-hover: #5eead4;
+  --bui-bg-solid-pressed: #5eead4;
+  --bui-bg-solid-disabled: #1b5a55;
+  --bui-fg-solid: #04221e;
+}
+
+[data-theme-mode='light'][data-theme-name='home-lab-light'] {
+  --bui-font-regular: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans',
+    sans-serif;
+  --bui-bg-app: #f3f6fb;
+  --bui-bg-neutral-1: #ffffff;
+  --bui-bg-neutral-2: #edf2f9;
+  --bui-bg-neutral-3: #e0e8f3;
+  --bui-bg-neutral-4: #d2dcea;
+  --bui-fg-primary: #0f1b2d;
+  --bui-fg-secondary: #55647c;
+  --bui-border-1: #dbe3ee;
+  --bui-border-2: #c3cfdf;
+  --bui-ring: #0f766e;
+  --bui-accent-bg: #0f766e;
+  --bui-accent-bg-hover: #115e59;
+  --bui-accent-fg: #ffffff;
+  --bui-bg-solid: #0f766e;
+  --bui-bg-solid-hover: #115e59;
+  --bui-bg-solid-pressed: #115e59;
+  --bui-bg-solid-disabled: #7fb3ae;
+  --bui-fg-solid: #ffffff;
+}
+
+/* Below pages that are shorter than the window. */
+html:has(> body[data-theme-name='home-lab-dark']) {
+  background-color: #0b1220;
+}
+
+/* Below pages that are shorter than the window. */
+html:has(> body[data-theme-name='home-lab-light']) {
+  background-color: #f3f6fb;
+}

@@ -1,6 +1,11 @@
 /** The parts of a Kubernetes Pod that the health card reads. */
 export type Pod = {
-  metadata: { name: string; namespace: string; creationTimestamp: string };
+  metadata: {
+    name: string;
+    namespace: string;
+    creationTimestamp: string;
+    ownerReferences?: { kind: string; name: string }[];
+  };
   status?: {
     phase?: string;
     reason?: string;
@@ -28,16 +33,56 @@ export type PodProblem = {
 /** A pod that is still starting is not a problem yet. */
 const START_GRACE_MS = 3 * 60 * 1000;
 
+function isReady({ status }: Pod) {
+  const containers = status?.containerStatuses ?? [];
+  return containers.length > 0 && containers.every(c => c.ready);
+}
+
+function isStarting({ metadata }: Pod, now: number) {
+  return now - Date.parse(metadata.creationTimestamp) <= START_GRACE_MS;
+}
+
+/** Pods that should be running now, without finished jobs. */
+export function countPods(pods: Pod[]) {
+  const running = pods.filter(p => p.status?.phase !== 'Succeeded');
+  return { ready: running.filter(isReady).length, total: running.length };
+}
+
+export type AppState = 'up' | 'starting' | 'down' | 'unknown';
+
+/** Set by the Kubernetes ingestor: /apis/.../<kind>/<name> of the workload. */
+export const WORKLOAD_ANNOTATION = 'terasky.backstage.io/custom-workload-uri';
+
+/** State of the app with this workload, from the pods it owns. */
+export function findAppState(
+  workloadUri: string | undefined,
+  pods: Pod[],
+  now: number,
+): AppState {
+  const [, namespace, name] =
+    workloadUri?.match(/\/namespaces\/([^/]+)\/[^/]+\/([^/]+)$/) ?? [];
+  if (!name) return 'unknown';
+  const own = pods.filter(
+    ({ metadata }) =>
+      metadata.namespace === namespace &&
+      metadata.ownerReferences?.some(owner =>
+        // A Deployment owns its pods through a ReplicaSet <name>-<hash>.
+        owner.kind === 'ReplicaSet'
+          ? owner.name.replace(/-[^-]+$/, '') === name
+          : owner.name === name,
+      ),
+  );
+  if (own.some(isReady)) return 'up';
+  if (own.some(pod => isStarting(pod, now))) return 'starting';
+  return 'down';
+}
+
 export function findPodProblems(pods: Pod[], now: number): PodProblem[] {
   return pods
-    .filter(({ metadata, status }) => {
-      if (status?.phase === 'Succeeded') return false;
-      if (status?.phase === 'Failed') return true;
-      const containers = status?.containerStatuses ?? [];
-      const ready = containers.length > 0 && containers.every(c => c.ready);
-      return (
-        !ready && now - Date.parse(metadata.creationTimestamp) > START_GRACE_MS
-      );
+    .filter(pod => {
+      if (pod.status?.phase === 'Succeeded') return false;
+      if (pod.status?.phase === 'Failed') return true;
+      return !isReady(pod) && !isStarting(pod, now);
     })
     .map(({ metadata, status }) => {
       const containers = status?.containerStatuses ?? [];

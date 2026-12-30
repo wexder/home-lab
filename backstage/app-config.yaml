@@ -1,5 +1,5 @@
 app:
-  title: Scaffolded Backstage App
+  title: Home-lab
   baseUrl: http://localhost:3000
 
   # Enable all packages by default, this will discover packages from packages/app/package.json
@@ -13,37 +13,37 @@ app:
         config:
           path: /
           defaultConfig:
-            - component: HomePageSearchBar
+            - component: HomeLabOverview
               column: 0
               row: 0
               width: 10
-              height: 2
+              height: 3
               deletable: false
             - component: HomeLabHealth
               column: 0
-              row: 2
+              row: 3
               width: 7
-              height: 4
+              height: 3
             - component: HomeLabApps
               column: 0
               row: 6
               width: 7
-              height: 11
+              height: 8
             - component: HomePageToolkit
               column: 7
-              row: 2
+              row: 3
               width: 3
               height: 6
             - component: HomePageStarredEntities
               column: 7
-              row: 8
+              row: 9
               width: 3
-              height: 3
+              height: 2
             - component: HomePageRecentlyVisited
               column: 7
               row: 11
               width: 3
-              height: 4
+              height: 3
     # Recently visited pages; stored in the user settings.
     - api:home/visits: true
     - app-root-element:home/visit-listener: true
@@ -56,7 +56,7 @@ app:
           tools:
             - url: https://argocd.k8s.local-k8s.tech
               label: ArgoCD
-              icon: dashboard
+              icon: logo-argocd
             - url: https://github.com/wexder/home-lab/tree/feature/rework-to-nix
               label: GitHub
               icon: github
@@ -68,13 +68,13 @@ app:
               icon: scaffolder
             - url: https://n8n.k8s.local-k8s.tech
               label: n8n
-              icon: dashboard
+              icon: logo-n8n
             - url: https://netbox.k8s.local-k8s.tech
               label: NetBox
-              icon: dashboard
+              icon: logo-netbox
             - url: https://garage.k8s.local-k8s.tech
               label: Garage
-              icon: dashboard
+              icon: logo-garage
             - url: https://libgen.k8s.local-k8s.tech
               label: LibGen
               icon: docs

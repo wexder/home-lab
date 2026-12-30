@@ -4,7 +4,6 @@ import {
   useSidebarOpenState,
 } from '@backstage/core-components';
 import { makeStyles } from '@material-ui/core';
-import { LogoFull } from './LogoFull';
 import { LogoIcon } from './LogoIcon';
 
 const useSidebarLogoStyles = makeStyles({
@@ -17,8 +16,16 @@ const useSidebarLogoStyles = makeStyles({
     marginBottom: -14,
   },
   link: {
-    width: sidebarConfig.drawerWidthClosed,
+    display: 'flex',
+    alignItems: 'center',
+    gap: 14,
     marginLeft: 24,
+  },
+  name: {
+    color: '#ffffff',
+    fontSize: '1.25rem',
+    fontWeight: 700,
+    whiteSpace: 'nowrap',
   },
 });
 
@@ -29,7 +36,8 @@ export const SidebarLogo = () => {
   return (
     <div className={classes.root}>
       <Link to="/" underline="none" className={classes.link} aria-label="Home">
-        {isOpen ? <LogoFull /> : <LogoIcon />}
+        <LogoIcon />
+        {isOpen && <span className={classes.name}>home-lab</span>}
       </Link>
     </div>
   );

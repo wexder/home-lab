@@ -54,6 +54,13 @@ Not for charts that copy these annotations into the pod or hash their values
 into it (n8n, NetBox, Garage, LibGen): the app would restart. Those are fixed
 links in `backstage/app-config.yaml` (`home-page-widget:home/toolkit`).
 
+## Logo and status on the home page
+
+The logo is found by the app's title in `backstage/packages/app/src/icons/`
+(see the README there); without one the tile shows the first letter. The dot is
+green when a pod of the workload is ready, yellow while it starts, red when none
+runs and grey when the state cannot be read.
+
 ## What an app depends on
 
 `catalog/platform.yaml` lists the shared databases and storage with the apps

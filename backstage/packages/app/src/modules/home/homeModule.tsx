@@ -1,6 +1,19 @@
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
 import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 
+const overviewWidget = HomePageWidgetBlueprint.make({
+  name: 'overview',
+  params: {
+    name: 'HomeLabOverview',
+    description: 'Greeting, the state of the lab in numbers and search',
+    components: () =>
+      import('./OverviewWidget').then(m => ({
+        Content: m.OverviewWidget,
+        Renderer: m.PlainRenderer,
+      })),
+  },
+});
+
 const appsWidget = HomePageWidgetBlueprint.make({
   name: 'apps',
   params: {
@@ -25,5 +38,5 @@ const healthWidget = HomePageWidgetBlueprint.make({
 
 export const homeModule = createFrontendModule({
   pluginId: 'home',
-  extensions: [healthWidget, appsWidget],
+  extensions: [overviewWidget, healthWidget, appsWidget],
 });
