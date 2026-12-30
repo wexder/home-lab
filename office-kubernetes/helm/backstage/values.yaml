@@ -119,6 +119,57 @@ backstage:
             name: backstage-github
             key: GITHUB_TOKEN
             optional: true
+      # Read-only OpenStack login for the catalog (openstack-login.sh).
+      - name: OPENSTACK_AUTH_URL
+        valueFrom:
+          secretKeyRef:
+            name: backstage-openstack
+            key: OPENSTACK_AUTH_URL
+            optional: true
+      - name: OPENSTACK_USERNAME
+        valueFrom:
+          secretKeyRef:
+            name: backstage-openstack
+            key: OPENSTACK_USERNAME
+            optional: true
+      - name: OPENSTACK_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: backstage-openstack
+            key: OPENSTACK_PASSWORD
+            optional: true
+      # GitHub login instead of guest access, once this Secret exists
+      # (github-login.sh). APP_CONFIG_a_b sets the config key a.b.
+      - name: APP_CONFIG_auth_providers_github_production_clientId
+        valueFrom:
+          secretKeyRef:
+            name: backstage-github-login
+            key: APP_CONFIG_auth_providers_github_production_clientId
+            optional: true
+      - name: APP_CONFIG_auth_providers_github_production_clientSecret
+        valueFrom:
+          secretKeyRef:
+            name: backstage-github-login
+            key: APP_CONFIG_auth_providers_github_production_clientSecret
+            optional: true
+      - name: APP_CONFIG_auth_providers_github_production_signIn_resolvers
+        valueFrom:
+          secretKeyRef:
+            name: backstage-github-login
+            key: APP_CONFIG_auth_providers_github_production_signIn_resolvers
+            optional: true
+      - name: APP_CONFIG_auth_providers_guest_dangerouslyAllowOutsideDevelopment
+        valueFrom:
+          secretKeyRef:
+            name: backstage-github-login
+            key: APP_CONFIG_auth_providers_guest_dangerouslyAllowOutsideDevelopment
+            optional: true
+      - name: APP_CONFIG_homelab_signIn
+        valueFrom:
+          secretKeyRef:
+            name: backstage-github-login
+            key: APP_CONFIG_homelab_signIn
+            optional: true
 
     # -- Backstage container environment variables from existing ConfigMaps
     extraEnvVarsCM: []
@@ -249,6 +300,7 @@ backstage:
       organization:
         name: home-lab
       auth:
+        environment: production
         providers:
           guest:
             dangerouslyAllowOutsideDevelopment: true
@@ -350,6 +402,20 @@ backstage:
         locations:
           - type: url
             target: https://github.com/wexder/home-lab/blob/feature%252Frework-to-nix/catalog-info.yaml
+
+      # VMs and volumes in the catalog; skipped without the Secret above.
+      openstack:
+        authUrl: ${OPENSTACK_AUTH_URL}
+        username: ${OPENSTACK_USERNAME}
+        password: ${OPENSTACK_PASSWORD}
+        # catalog/platform.yaml has a host-<name> for each.
+        hosts: [node01, node02, node03, nuc01, nuc02, nuc03, tower01, tower02, zimma]
+        volumeTypes:
+          ceph: resource:default/ceph
+          truenas-nvme: resource:default/truenas
+          truenas-iscsi: resource:default/truenas
+        usedBy:
+          k8s: component:default/home-lab
 
       integrations:
         github:

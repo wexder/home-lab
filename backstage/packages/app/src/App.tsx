@@ -5,6 +5,7 @@ import argocdPlugin, {
 } from '@backstage-community/plugin-argocd';
 import { navModule } from './modules/nav';
 import { homeModule } from './modules/home';
+import { signInModule } from './modules/signIn';
 
 export default createApp({
   features: [
@@ -13,5 +14,6 @@ export default createApp({
     argocdTranslationsModule,
     navModule,
     homeModule,
+    signInModule,
   ],
 });

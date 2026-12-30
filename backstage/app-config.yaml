@@ -19,9 +19,14 @@ app:
               width: 10
               height: 2
               deletable: false
-            - component: HomeLabApps
+            - component: HomeLabHealth
               column: 0
               row: 2
+              width: 7
+              height: 4
+            - component: HomeLabApps
+              column: 0
+              row: 6
               width: 7
               height: 11
             - component: HomePageToolkit

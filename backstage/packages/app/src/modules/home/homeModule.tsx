@@ -12,7 +12,18 @@ const appsWidget = HomePageWidgetBlueprint.make({
   },
 });
 
+const healthWidget = HomePageWidgetBlueprint.make({
+  name: 'health',
+  params: {
+    name: 'HomeLabHealth',
+    title: 'Needs attention',
+    description: 'Unhealthy Argo CD apps and pods that are not ready',
+    components: () =>
+      import('./HealthWidget').then(m => ({ Content: m.HealthWidget })),
+  },
+});
+
 export const homeModule = createFrontendModule({
   pluginId: 'home',
-  extensions: [appsWidget],
+  extensions: [healthWidget, appsWidget],
 });

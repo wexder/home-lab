@@ -11,6 +11,14 @@ spec:
   type: team
   children: []
 ---
+# GitHub user names that may log in to Backstage (see github-login.sh).
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: wexder
+spec:
+  memberOf: [home-lab]
+---
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
@@ -38,3 +46,14 @@ metadata:
 spec:
   targets:
     - ./backstage-templates/new-app/template.yaml
+    - ./backstage-templates/new-database/template.yaml
+    - ./backstage-templates/new-job/template.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: home-lab-platform
+  description: Databases and storage, with the apps that depend on them.
+spec:
+  targets:
+    - ./catalog/platform.yaml

@@ -1,0 +1,71 @@
+# Backstage software template: a container that runs on a schedule (CronJob),
+# as a pull request. Deployed like the apps of the "New app" template.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: new-job
+  title: New scheduled job
+  description: >-
+    Run a container image on a schedule in its own namespace. Opens a pull
+    request on home-lab; ArgoCD deploys it after the merge.
+  tags: [kubernetes, kustomize, cronjob]
+spec:
+  owner: group:default/home-lab
+  type: service
+  parameters:
+    - title: Job
+      required: [name, image, schedule]
+      properties:
+        name:
+          title: Name
+          type: string
+          description: Namespace and CronJob name.
+          pattern: '^[a-z]([-a-z0-9]{0,30}[a-z0-9])?$'
+          ui:autofocus: true
+        image:
+          title: Image
+          type: string
+        schedule:
+          title: Schedule
+          type: string
+          description: Cron syntax, Europe/Prague time. "0 3 * * *" is every day at 03:00.
+          default: '0 3 * * *'
+          pattern: '^\S+ \S+ \S+ \S+ \S+$'
+        command:
+          title: Command
+          type: string
+          description: Shell command; leave empty for the image's own command.
+        description:
+          title: Description
+          type: string
+  steps:
+    - id: fetch
+      name: Render manifests
+      action: fetch:template
+      input:
+        url: ./skeleton
+        targetPath: ./job
+        values:
+          name: ${{ parameters.name }}
+          image: ${{ parameters.image }}
+          schedule: ${{ parameters.schedule }}
+          command: ${{ parameters.command }}
+          description: ${{ parameters.description }}
+    - id: pr
+      name: Open pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=wexder&repo=home-lab
+        branchName: backstage/new-job-${{ parameters.name }}
+        targetBranchName: feature/rework-to-nix
+        sourcePath: ./job
+        targetPath: office-kubernetes/kustomize/${{ parameters.name }}
+        title: 'feat: scheduled job ${{ parameters.name }}'
+        description: |
+          ${{ parameters.description or '' }}
+
+          Created with the Backstage template "New scheduled job".
+  output:
+    links:
+      - title: Pull request
+        url: ${{ steps.pr.output.remoteUrl }}

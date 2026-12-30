@@ -53,6 +53,21 @@ Commit and push `templates/github-token.yaml`, then restart Backstage. Without
 the token the public repo is still read anonymously (60 requests/hour), but
 templates cannot open pull requests.
 
+## OpenStack login (VMs and volumes in the catalog)
+
+`openstack-login.sh` gives the read-only OpenStack user `portal` a new password
+and seals it into `templates/openstack-login.yaml`. Commit, push, restart
+Backstage. Without the Secret the catalog just has no OpenStack entities.
+
+## GitHub login
+
+Without the Secret `backstage-github-login` anyone who reaches the page is a
+guest with full rights. To require a GitHub login, create an OAuth app and run
+`github-login.sh` (the script says how), then commit, push and restart
+Backstage. The Secret switches guest access off at the same time. Only GitHub
+users with a `User` in `/catalog-info.yaml` get in. To go back, delete
+`templates/github-login.yaml`, push and restart.
+
 ## Patched ingestor
 
 `.yarn/patches/@terasky-backstage-plugin-kubernetes-ingestor-*.patch`: the

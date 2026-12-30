@@ -53,3 +53,10 @@ already knows after a restart
 Not for charts that copy these annotations into the pod or hash their values
 into it (n8n, NetBox, Garage, LibGen): the app would restart. Those are fixed
 links in `backstage/app-config.yaml` (`home-page-widget:home/toolkit`).
+
+## What an app depends on
+
+`catalog/platform.yaml` lists the shared databases and storage with the apps
+that use them. Open one in Backstage (e.g. PostgreSQL) to see everything that
+breaks with it. When an app starts using one, add its component
+(`<workload>-<namespace>`) to `dependencyOf` there.

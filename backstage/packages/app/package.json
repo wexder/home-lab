@@ -34,6 +34,7 @@
     "@backstage/plugin-home": "^0.9.12",
     "@backstage/plugin-home-react": "^0.1.44",
     "@backstage/plugin-kubernetes": "^0.12.25",
+    "@backstage/plugin-kubernetes-react": "^0.6.2",
     "@backstage/plugin-notifications": "^0.6.2",
     "@backstage/plugin-org": "^0.8.1",
     "@backstage/plugin-scaffolder": "^1.41.0",
@@ -75,5 +76,25 @@
   },
   "files": [
     "dist"
-  ]
+  ],
+  "configSchema": {
+    "$schema": "https://backstage.io/schema/config-v1",
+    "type": "object",
+    "properties": {
+      "homelab": {
+        "type": "object",
+        "properties": {
+          "signIn": {
+            "type": "string",
+            "enum": [
+              "guest",
+              "github"
+            ],
+            "description": "Login shown on the sign-in page",
+            "visibility": "frontend"
+          }
+        }
+      }
+    }
+  }
 }

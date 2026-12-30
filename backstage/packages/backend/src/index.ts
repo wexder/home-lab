@@ -20,6 +20,9 @@ backend.add(
   import('@backstage/plugin-scaffolder-backend-module-notifications'),
 );
 
+// Action of the "New database" template
+backend.add(import('./modules/database'));
+
 // techdocs plugin
 backend.add(import('@backstage/plugin-techdocs-backend'));
 
@@ -28,6 +31,8 @@ backend.add(import('@backstage/plugin-auth-backend'));
 // See https://backstage.io/docs/backend-system/building-backends/migrating#the-auth-plugin
 backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 // See https://backstage.io/docs/auth/guest/provider
+// Only active with a client ID (github-login.sh in the Helm chart)
+backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
 
 // catalog plugin
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -37,6 +42,9 @@ backend.add(
 
 // See https://backstage.io/docs/features/software-catalog/configuration#subscribing-to-catalog-errors
 backend.add(import('@backstage/plugin-catalog-backend-module-logs'));
+
+// OpenStack projects, VMs and volumes (off without credentials)
+backend.add(import('./modules/openstack'));
 
 // permission plugin
 backend.add(import('@backstage/plugin-permission-backend'));

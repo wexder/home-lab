@@ -13,3 +13,17 @@ The image is built from `backstage/` by GitHub Actions and pushed to
 `ghcr.io/wexder/backstage`; the workflow then updates the tag in
 `office-kubernetes/helm/backstage/values.yaml`. Deployment details, tokens
 and the patched ingestor: `office-kubernetes/helm/backstage/README.md`.
+
+## What is in the portal
+
+- **Home:** what needs attention (Argo CD health, pods that are not ready),
+  the apps, links. Checked every minute while the page is open.
+- **Catalog:** apps from the cluster, databases and storage
+  (`catalog/platform.yaml`), VMs and volumes from OpenStack (every 5 minutes,
+  read-only user `portal`).
+- **Create:** templates that open a pull request on home-lab: New app, New
+  database (on `main-psql`, with a sealed password), New scheduled job.
+
+A VM's host comes from comparing its `hostId` with the names in
+`openstack.hosts` (Helm values). A new OpenStack host needs its name there and
+a `host-<name>` in `catalog/platform.yaml`.

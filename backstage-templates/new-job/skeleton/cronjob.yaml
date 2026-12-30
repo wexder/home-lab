@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ${{ values.name }}
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: ${{ values.name }}
+    terasky.backstage.io/description: ${{ (values.description or 'Scheduled job in the home-lab cluster') | dump }}
+spec:
+  schedule: ${{ values.schedule | dump }}
+  timeZone: Europe/Prague
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: ${{ values.name }}
+              image: ${{ values.image }}
+{%- if values.command %}
+              command: ["/bin/sh", "-c", ${{ values.command | dump }}]
+{%- endif %}
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  memory: 512Mi

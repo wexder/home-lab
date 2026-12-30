@@ -1,0 +1,76 @@
+# Backstage software template: a database on the shared PostgreSQL cluster for
+# an app that is already in office-kubernetes/kustomize/. The action
+# homelab:postgres:database (backstage/packages/backend/src/modules/database)
+# generates the password and seals it; nobody sees it in clear text.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: new-database
+  title: New database
+  description: >-
+    A PostgreSQL database with its own login on main-psql, and a Secret with
+    the connection settings next to the app. Opens a pull request on home-lab.
+  tags: [postgres, database]
+spec:
+  owner: group:default/home-lab
+  type: resource
+  parameters:
+    - title: Database
+      required: [name, app]
+      properties:
+        name:
+          title: Database name
+          type: string
+          description: Also the name of the login. Lower case letters and digits.
+          pattern: '^[a-z][a-z0-9]{0,30}$'
+          ui:autofocus: true
+        app:
+          title: App
+          type: string
+          description: >-
+            Directory of the app in office-kubernetes/kustomize/. It gets the
+            Secret <database>-database with DB_HOST, DB_PORT, DB_NAME, DB_USER,
+            DB_PASSWORD and DATABASE_URL.
+          pattern: '^[a-z]([-a-z0-9]{0,30}[a-z0-9])?$'
+  steps:
+    - id: fetch-postgres
+      name: Read the PostgreSQL cluster
+      action: fetch:plain
+      input:
+        url: https://github.com/wexder/home-lab/tree/feature%252Frework-to-nix/office-kubernetes/kustomize/postgres
+        targetPath: ./repo/postgres
+    - id: fetch-app
+      name: Read the app
+      action: fetch:plain
+      input:
+        url: https://github.com/wexder/home-lab/tree/feature%252Frework-to-nix/office-kubernetes/kustomize/${{ parameters.app }}
+        targetPath: ./repo/${{ parameters.app }}
+    - id: database
+      name: Add the database
+      action: homelab:postgres:database
+      input:
+        name: ${{ parameters.name }}
+        app: ${{ parameters.app }}
+        repoPath: ./repo
+        targetPath: ./changes
+    - id: pr
+      name: Open pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=wexder&repo=home-lab
+        branchName: backstage/new-database-${{ parameters.name }}
+        targetBranchName: feature/rework-to-nix
+        sourcePath: ./changes
+        targetPath: office-kubernetes/kustomize
+        title: 'feat: database ${{ parameters.name }} for ${{ parameters.app }}'
+        description: |
+          Database and login `${{ parameters.name }}` on main-psql.
+
+          After the merge, use the Secret `${{ parameters.name }}-database` in
+          the app, for example with `envFrom`.
+
+          Created with the Backstage template "New database".
+  output:
+    links:
+      - title: Pull request
+        url: ${{ steps.pr.output.remoteUrl }}

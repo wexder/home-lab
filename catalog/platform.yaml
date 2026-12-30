@@ -1,0 +1,202 @@
+# What the apps rely on: open one of these in Backstage to see everything that
+# breaks with it. The dependents are listed here (dependencyOf) and not as
+# annotations on the apps, because some charts restart the app for those.
+# Component names are <workload>-<namespace>. See docs/apps.md.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: truenas
+  title: TrueNAS
+  description: NAS for all app volumes (iSCSI) and the media library (NFS)
+spec:
+  type: storage-server
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: truenas-iscsi
+  title: TrueNAS iSCSI volumes
+  description: Volumes of the storage class freenas-iscsi-csi. After an outage of more than two minutes they turn read-only until the pod is restarted
+spec:
+  type: storage
+  owner: group:default/home-lab
+  dependsOn:
+    - resource:default/truenas
+  dependencyOf:
+    - component:default/garage-storage-0-garage-operator
+    - component:default/jellyfin-jellyfin
+    - component:default/kavita-kavita
+    - component:default/libgendex-libgendex-libgendex
+    - component:default/netbox-housekeeping-netbox
+    - component:default/netbox-netbox
+    - component:default/netbox-worker-netbox
+    - component:default/odoo-odoo
+    - component:default/transmission-transmission
+    - component:default/valkey-valkey
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: truenas-nfs
+  title: TrueNAS media shares
+  description: NFS shares with media and photos
+spec:
+  type: storage
+  owner: group:default/home-lab
+  dependsOn:
+    - resource:default/truenas
+  dependencyOf:
+    - component:default/immich-server-immich
+    - component:default/jellyfin-jellyfin
+    - component:default/kavita-kavita
+    - component:default/libgendex-libgendex-libgendex
+    - component:default/radarr-media
+    - component:default/sonarr-media
+    - component:default/transmission-transmission
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: postgres
+  title: PostgreSQL main-psql
+  description: Shared CloudNativePG cluster, one instance (namespace postgres)
+spec:
+  type: database
+  owner: group:default/home-lab
+  dependsOn:
+    - resource:default/truenas-iscsi
+  dependencyOf:
+    - component:default/backstage-backstage
+    - component:default/immich-server-immich
+    - component:default/main-psql-pool-postgres
+    - component:default/n8n-n8n
+    - component:default/netbox-housekeeping-netbox
+    - component:default/netbox-netbox
+    - component:default/netbox-worker-netbox
+    - component:default/odoo-odoo
+    - component:default/prowlarr-media
+    - component:default/radarr-media
+    - component:default/sonarr-media
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: mysql
+  title: MySQL ps-db
+  description: Percona MySQL cluster (namespace mysql)
+spec:
+  type: database
+  owner: group:default/home-lab
+  dependsOn:
+    - resource:default/truenas-iscsi
+    - component:default/mysql-ps-db-mysql-mysql
+  dependencyOf:
+    - component:default/mysql-ps-db-haproxy-mysql
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ceph
+  title: Ceph
+  description: Default storage for OpenStack volumes, on the disks of node01-03
+spec:
+  type: storage
+  owner: group:default/home-lab
+  dependsOn:
+    - resource:default/host-node01
+    - resource:default/host-node02
+    - resource:default/host-node03
+# OpenStack hosts. Backstage links each VM to its host by these names
+# (openstack.hosts in office-kubernetes/helm/backstage/values.yaml).
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-node01
+  title: node01
+  description: OpenStack controller, Ceph and VMs (Dell R420)
+spec:
+  type: host
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-node02
+  title: node02
+  description: OpenStack controller, Ceph and VMs (Dell R420)
+spec:
+  type: host
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-node03
+  title: node03
+  description: OpenStack controller, Ceph and VMs (Dell R420)
+spec:
+  type: host
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-nuc01
+  title: nuc01
+  description: VMs (small node)
+spec:
+  type: host
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-nuc02
+  title: nuc02
+  description: VMs (small node)
+spec:
+  type: host
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-nuc03
+  title: nuc03
+  description: VMs (Dell OptiPlex Micro)
+spec:
+  type: host
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-tower01
+  title: tower01
+  description: VMs
+spec:
+  type: host
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-tower02
+  title: tower02
+  description: VMs; has the GPU used by Jellyfin
+spec:
+  type: host
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: host-zimma
+  title: zimma
+  description: VMs in the edge zone
+spec:
+  type: host
+  owner: group:default/home-lab
