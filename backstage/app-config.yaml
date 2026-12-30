@@ -6,93 +6,73 @@ app:
   packages: all
 
   extensions:
-    # Default landing page configuration.
-    # The catalog is mounted at /catalog by default but is overridden here to
-    # serve as the root page. To switch to the Home page, comment out the
-    # catalog path override and uncomment the path override under page:home below.
-    - page:catalog:
-        config:
-          path: /
-
-    # Visit tracking records which pages users navigate to and is disabled by default.
-    # Enable it to populate the Most Visited and Recently Visited widgets on the Home page.
-    # Visit data is stored via UserSettings storage if available, otherwise browser localStorage.
-    # - api:home/visits: true
-    # - app-root-element:home/visit-listener: true
-    - home-page-widget:home/toolkit:
-        config:
-          tools:
-            - url: https://backstage.io/docs
-              label: Docs
-              icon: docs
-            - url: https://github.com/backstage/backstage
-              label: GitHub
-              icon: github
-            - url: https://github.com/backstage/backstage/blob/master/CONTRIBUTING.md
-              label: Contributing
-              icon: docs
-            - url: https://backstage.io/plugins
-              label: Plugins Directory
-              icon: kind:component
-            - url: https://github.com/backstage/backstage/issues/new/choose
-              label: Submit New Issue
-              icon: github
-    - home-page-widget:home/world-clock:
-        config:
-          clockConfigs:
-            - label: NYC
-              timeZone: America/New_York
-            - label: UTC
-              timeZone: UTC
-            - label: STO
-              timeZone: Europe/Stockholm
-            - label: TYO
-              timeZone: Asia/Tokyo
+    # The home page is the landing page, the catalog stays at /catalog.
+    # Widgets use 10 columns: medium windows have 10, wide ones 12, and
+    # anything wider than the window drops below.
     - page:home:
         config:
-          # path: /
+          path: /
           defaultConfig:
             - component: HomePageSearchBar
               column: 0
               row: 0
-              width: 12
+              width: 10
               height: 2
               deletable: false
-            - component: GettingStarted
+            - component: HomeLabApps
               column: 0
-              row: 1
-              width: 4
+              row: 2
+              width: 7
               height: 11
-            - component: HomePageStarredEntities
-              column: 4
-              row: 2
-              width: 4
-              height: 4
-            - component: HomePageRandomJoke
-              column: 8
-              row: 2
-              width: 4
-              height: 4
             - component: HomePageToolkit
-              column: 4
-              row: 6
-              width: 4
+              column: 7
+              row: 2
+              width: 3
+              height: 6
+            - component: HomePageStarredEntities
+              column: 7
+              row: 8
+              width: 3
               height: 3
-            - component: HomePageWorldClock
-              column: 8
-              row: 6
-              width: 4
-              height: 3
-            - component: HomePageMostVisited
-              column: 4
-              row: 9
-              width: 4
-              height: 4
             - component: HomePageRecentlyVisited
-              column: 8
-              row: 9
-              width: 4
+              column: 7
+              row: 11
+              width: 3
               height: 4
+    # Recently visited pages; stored in the user settings.
+    - api:home/visits: true
+    - app-root-element:home/visit-listener: true
+    # Demo widgets: the joke one calls a public API from the browser.
+    - home-page-widget:home/random-joke: false
+    - home-page-widget:home/world-clock: false
+    # Things without an app link in the catalog (apps: docs/apps.md).
+    - home-page-widget:home/toolkit:
+        config:
+          tools:
+            - url: https://argocd.k8s.local-k8s.tech
+              label: ArgoCD
+              icon: dashboard
+            - url: https://github.com/wexder/home-lab/tree/feature/rework-to-nix
+              label: GitHub
+              icon: github
+            - url: /docs/default/component/home-lab
+              label: Docs
+              icon: docs
+            - url: /create
+              label: New app
+              icon: scaffolder
+            - url: https://n8n.k8s.local-k8s.tech
+              label: n8n
+              icon: dashboard
+            - url: https://netbox.k8s.local-k8s.tech
+              label: NetBox
+              icon: dashboard
+            - url: https://garage.k8s.local-k8s.tech
+              label: Garage
+              icon: dashboard
+            - url: https://libgen.k8s.local-k8s.tech
+              label: LibGen
+              icon: docs
 
 organization:
   name: My Company

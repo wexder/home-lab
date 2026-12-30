@@ -1,6 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Solverr
+    terasky.backstage.io/description: Helper service for Prowlarr
   name: solverr
   labels:
     app: solverr

@@ -68,6 +68,7 @@ spec:
         targetPath: ./app
         values:
           name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
           image: ${{ parameters.image }}
           port: ${{ parameters.port }}
           storage: ${{ parameters.storage }}

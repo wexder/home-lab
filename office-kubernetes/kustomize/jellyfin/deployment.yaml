@@ -1,6 +1,12 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Jellyfin
+    terasky.backstage.io/description: Watch films and series
+    terasky.backstage.io/links: '[{"url": "https://jellyfin.k8s.local-k8s.tech", "title": "Open Jellyfin", "type": "app"}]'
+    home-lab/group: Media
   labels:
     app: jellyfin
   name: jellyfin

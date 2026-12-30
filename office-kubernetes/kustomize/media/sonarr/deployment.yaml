@@ -1,6 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Sonarr
+    terasky.backstage.io/description: Finds and organises series
+    terasky.backstage.io/links: '[{"url": "https://sonarr.k8s.local-k8s.tech", "title": "Open Sonarr", "type": "app"}]'
+    home-lab/group: Media
   name: sonarr
   labels:
     app: sonarr

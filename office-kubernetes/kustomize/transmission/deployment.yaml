@@ -1,6 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Transmission
+    terasky.backstage.io/description: Download client
+    terasky.backstage.io/links: '[{"url": "https://transmission.k8s.local-k8s.tech", "title": "Open Transmission", "type": "app"}]'
+    home-lab/group: Media
   name: transmission
   labels:
     app: transmission

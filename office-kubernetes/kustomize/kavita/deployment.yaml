@@ -1,6 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Kavita
+    terasky.backstage.io/description: Read books and comics
+    terasky.backstage.io/links: '[{"url": "https://kavita.k8s.local-k8s.tech", "title": "Open Kavita", "type": "app"}]'
+    home-lab/group: Media
   name: kavita
   labels:
     app: kavita

@@ -29,3 +29,27 @@ removes the app.
     | kubeseal --controller-namespace sealed-secrets \
         --controller-name sealed-secrets-controller -o yaml > sealed-secret.yaml
   ```
+
+## How an app shows up in Backstage
+
+Every Deployment, StatefulSet and so on becomes a component by itself.
+Annotations on the workload (its own `metadata`, not the pod template, so
+nothing restarts) describe it:
+
+```yaml
+metadata:
+  annotations:
+    terasky.backstage.io/title: Jellyfin
+    terasky.backstage.io/description: Watch films and series
+    terasky.backstage.io/links: '[{"url": "https://jellyfin.k8s.local-k8s.tech", "title": "Open Jellyfin", "type": "app"}]'
+    home-lab/group: Media
+```
+
+A link with `"type": "app"` puts the app on the home page, under the heading
+in `home-lab/group`. Backstage only reads changed annotations of an app it
+already knows after a restart
+(`kubectl -n backstage rollout restart deploy/backstage`).
+
+Not for charts that copy these annotations into the pod or hash their values
+into it (n8n, NetBox, Garage, LibGen): the app would restart. Those are fixed
+links in `backstage/app-config.yaml` (`home-page-widget:home/toolkit`).

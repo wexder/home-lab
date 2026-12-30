@@ -1,6 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Odoo
+    terasky.backstage.io/description: Business apps (ERP)
+    terasky.backstage.io/links: '[{"url": "https://odoo.k8s.local-k8s.tech", "title": "Open Odoo", "type": "app"}]'
+    home-lab/group: Tools
   name: odoo
   labels:
     app: odoo

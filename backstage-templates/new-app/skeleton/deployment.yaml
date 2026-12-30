@@ -4,6 +4,12 @@ metadata:
   name: ${{ values.name }}
   labels:
     app: ${{ values.name }}
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: ${{ values.name }}
+    terasky.backstage.io/description: ${{ (values.description or 'App in the home-lab cluster') | dump }}
+    terasky.backstage.io/links: '[{"url": "https://${{ values.name }}.k8s.local-k8s.tech", "title": "Open ${{ values.name }}", "type": "app"}]'
+    home-lab/group: Tools
 spec:
   replicas: 1
   revisionHistoryLimit: 1

@@ -1,6 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Radarr
+    terasky.backstage.io/description: Finds and organises films
+    terasky.backstage.io/links: '[{"url": "https://radarr.k8s.local-k8s.tech", "title": "Open Radarr", "type": "app"}]'
+    home-lab/group: Media
   name: radarr
   labels:
     app: radarr

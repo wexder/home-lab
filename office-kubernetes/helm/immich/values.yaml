@@ -15,6 +15,12 @@ immich:
     enabled: true
     controllers:
       main:
+        annotations:
+          # Shown in Backstage (docs/apps.md)
+          terasky.backstage.io/title: Immich
+          terasky.backstage.io/description: Photo and video library
+          terasky.backstage.io/links: '[{"url": "https://immich.k8s.local-k8s.tech", "title": "Open Immich", "type": "app"}]'
+          home-lab/group: Media
         containers:
           main:
             envFrom:

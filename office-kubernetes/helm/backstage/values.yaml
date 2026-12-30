@@ -297,6 +297,8 @@ backstage:
 
       # One catalog Component per workload, grouped into a System per namespace.
       kubernetesIngestor:
+        # The Group in catalog-info.yaml; an app can set another owner.
+        defaultOwner: home-lab
         mappings:
           namespaceModel: default
           nameModel: name-namespace

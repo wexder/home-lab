@@ -1,6 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Prowlarr
+    terasky.backstage.io/description: Indexers for Sonarr and Radarr
+    terasky.backstage.io/links: '[{"url": "https://prowlarr.k8s.local-k8s.tech", "title": "Open Prowlarr", "type": "app"}]'
+    home-lab/group: Media
   name: prowlarr
   labels:
     app: prowlarr

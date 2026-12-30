@@ -1,6 +1,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    # Shown in Backstage (docs/apps.md)
+    terasky.backstage.io/title: Glance
+    terasky.backstage.io/description: Dashboard
+    terasky.backstage.io/links: '[{"url": "https://glance.k8s.local-k8s.tech", "title": "Open Glance", "type": "app"}]'
+    home-lab/group: Tools
   name: glance
   labels:
     app: glance
