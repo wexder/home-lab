@@ -1,4 +1,29 @@
+# The web pod, the worker and the housekeeping job mount the same iSCSI volume,
+# which only one node can attach. The first pod may go anywhere, the others
+# follow it.
+sameNode: &sameNode
+  podAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - topologyKey: kubernetes.io/hostname
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/instance: netbox
+            app.kubernetes.io/name: netbox
+
 netbox:
+  # Fixed keys and Valkey password (templates/netbox-keys.yaml). Without them the
+  # chart makes new ones on every Argo CD sync, which restarts everything.
+  existingSecret: netbox-keys
+  # Free the volume before the new pod starts.
+  updateStrategy:
+    type: Recreate
+  affinity: *sameNode
+  worker:
+    updateStrategy:
+      type: Recreate
+    affinity: *sameNode
+  housekeeping:
+    affinity: *sameNode
   image:
     registry: ghcr.io
     repository: wexder/netbox-homelab-image
@@ -9,6 +34,9 @@ netbox:
   postgresql:
     enabled: false
   valkey:
+    auth:
+      existingSecret: netbox-keys
+      existingSecretPasswordKey: valkey-password
     primary:
       persistence:
         enabled: false
