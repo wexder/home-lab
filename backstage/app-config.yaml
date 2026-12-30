@@ -28,22 +28,36 @@ app:
               column: 0
               row: 6
               width: 7
-              height: 8
+              height: 10
             - component: HomePageToolkit
               column: 7
               row: 3
               width: 3
-              height: 6
+              height: 5
             - component: HomePageStarredEntities
               column: 7
-              row: 9
+              row: 8
               width: 3
-              height: 2
+              height: 3
             - component: HomePageRecentlyVisited
               column: 7
               row: 11
               width: 3
-              height: 3
+              height: 5
+    # The apps have their own page; this one is the full table.
+    - page:catalog:
+        config:
+          title: Everything
+    # First on the page of an app.
+    - entity-card:catalog/app
+    # Nothing in the catalog has an API or subcomponents: these stay empty.
+    - page:api-docs: false
+    - entity-content:api-docs/apis: false
+    - entity-card:api-docs/provided-apis: false
+    - entity-card:api-docs/consumed-apis: false
+    - entity-card:api-docs/has-apis: false
+    - entity-card:catalog/depends-on-components: false
+    - entity-card:catalog/has-subcomponents: false
     # Recently visited pages; stored in the user settings.
     - api:home/visits: true
     - app-root-element:home/visit-listener: true
@@ -66,18 +80,6 @@ app:
             - url: /create
               label: New app
               icon: scaffolder
-            - url: https://n8n.k8s.local-k8s.tech
-              label: n8n
-              icon: logo-n8n
-            - url: https://netbox.k8s.local-k8s.tech
-              label: NetBox
-              icon: logo-netbox
-            - url: https://garage.k8s.local-k8s.tech
-              label: Garage
-              icon: logo-garage
-            - url: https://libgen.k8s.local-k8s.tech
-              label: LibGen
-              icon: docs
 
 organization:
   name: My Company

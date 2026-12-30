@@ -6,6 +6,7 @@ export type Pod = {
     creationTimestamp: string;
     ownerReferences?: { kind: string; name: string }[];
   };
+  spec?: { nodeName?: string; containers?: { image?: string }[] };
   status?: {
     phase?: string;
     reason?: string;
@@ -53,16 +54,12 @@ export type AppState = 'up' | 'starting' | 'down' | 'unknown';
 /** Set by the Kubernetes ingestor: /apis/.../<kind>/<name> of the workload. */
 export const WORKLOAD_ANNOTATION = 'terasky.backstage.io/custom-workload-uri';
 
-/** State of the app with this workload, from the pods it owns. */
-export function findAppState(
-  workloadUri: string | undefined,
-  pods: Pod[],
-  now: number,
-): AppState {
+/** Pods of a workload, given the value of WORKLOAD_ANNOTATION. */
+export function findOwnPods(workloadUri: string | undefined, pods: Pod[]) {
   const [, namespace, name] =
     workloadUri?.match(/\/namespaces\/([^/]+)\/[^/]+\/([^/]+)$/) ?? [];
-  if (!name) return 'unknown';
-  const own = pods.filter(
+  if (!name) return [];
+  return pods.filter(
     ({ metadata }) =>
       metadata.namespace === namespace &&
       metadata.ownerReferences?.some(owner =>
@@ -72,6 +69,17 @@ export function findAppState(
           : owner.name === name,
       ),
   );
+}
+
+/** State of the app with this workload, from the pods it owns. */
+export function findAppState(
+  workloadUri: string | undefined,
+  pods: Pod[],
+  now: number,
+): AppState {
+  // CronJobs have no pods between two runs.
+  if (!workloadUri || workloadUri.includes('/cronjobs/')) return 'unknown';
+  const own = findOwnPods(workloadUri, pods);
   if (own.some(isReady)) return 'up';
   if (own.some(pod => isStarting(pod, now))) return 'starting';
   return 'down';

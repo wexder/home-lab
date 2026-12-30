@@ -18,7 +18,8 @@ and the patched ingestor: `office-kubernetes/helm/backstage/README.md`.
 
 - **Home:** the lab in numbers, search, what needs attention (Argo CD health, pods that are not ready),
   the apps, links. Checked every minute while the page is open.
-- **Catalog:** apps from the cluster, databases and storage
+- **Apps:** the apps people use, with status, version, needs and parts.
+- **Everything (catalog):** all workloads from the cluster, databases and storage
   (`catalog/platform.yaml`), VMs and volumes from OpenStack (every 5 minutes,
   read-only user `portal`).
 - **Create:** templates that open a pull request on home-lab: New app, New

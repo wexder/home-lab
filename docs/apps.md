@@ -54,7 +54,17 @@ Not for charts that copy these annotations into the pod or hash their values
 into it (n8n, NetBox, Garage, LibGen): the app would restart. Those are fixed
 links in `backstage/app-config.yaml` (`home-page-widget:home/toolkit`).
 
-## Logo and status on the home page
+Some charts restart the app for new annotations. Describe such an app in
+`backstage/packages/app/src/modules/apps/apps.ts` (`DESCRIBED_HERE`) instead.
+
+## The Apps page
+
+One card per app: status, image tag, what it needs (`catalog/platform.yaml`)
+and its parts, which are the other workloads in its namespace. Parts are left
+out when several apps share a namespace. The complete table is under
+"Everything".
+
+## Logo and status
 
 The logo is found by the app's title in `backstage/packages/app/src/icons/`
 (see the README there); without one the tile shows the first letter. The dot is
