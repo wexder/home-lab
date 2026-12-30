@@ -44,6 +44,7 @@ it('links VMs to their host, volumes and user', () => {
     'vm-k8s-worker-1',
     'vm-s2',
   ]);
+  expect(entities[1].metadata.title).toBe('Disk of Worker_1');
   expect(entities[1].spec?.dependsOn).toEqual(['resource:default/truenas']);
   expect(entities[2].metadata.description).toBe(
     '4 vCPU, 8 GB RAM, on node02, ACTIVE',

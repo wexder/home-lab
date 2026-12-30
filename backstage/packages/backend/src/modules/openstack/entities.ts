@@ -75,13 +75,20 @@ export function toEntities(projects: Project[], mapping: Mapping): Entity[] {
 
     const known = new Set(project.volumes.map(v => v.id));
     const volumeName = (id: string) => toName('volume', id);
+    // Boot disks have no name of their own.
+    const diskOf = (id: string) => {
+      const vm = project.servers.find(server =>
+        server['os-extended-volumes:volumes_attached']?.some(v => v.id === id),
+      );
+      return vm && `Disk of ${vm.name}`;
+    };
     for (const volume of project.volumes) {
       const store = mapping.volumeTypes[volume.volume_type];
       add(
         'Resource',
         volumeName(volume.id),
         {
-          title: volume.name || volume.id,
+          title: volume.name || diskOf(volume.id) || volume.id,
           description: `${volume.size} GB, ${volume.volume_type}, ${volume.status}`,
           tags: ['openstack'],
         },

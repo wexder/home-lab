@@ -91,16 +91,16 @@ export async function listProjects(
   return Promise.all(
     projects.map(async ({ id, name }: { id: string; name: string }) => {
       const scoped = await login(credentials, id);
-      const headers = {
-        'X-Auth-Token': scoped.token,
-        // From 2.47 on a server carries its flavor's vCPUs and RAM.
-        'OpenStack-API-Version': 'compute 2.47',
-      };
+      const headers = { 'X-Auth-Token': scoped.token };
       const nova = endpoint(scoped.body, ['compute']);
       const cinder = endpoint(scoped.body, ['block-storage', 'volumev3']);
       const cinderUrl = cinder.endsWith(id) ? cinder : `${cinder}/${id}`;
       const [servers, volumes] = await Promise.all([
-        call(`${nova}/servers/detail`, { headers }).then(r => r.json()),
+        call(`${nova}/servers/detail`, {
+          // From 2.47 on a server carries its flavor's vCPUs and RAM. Only for
+          // Nova: Cinder rejects a version header for another service.
+          headers: { ...headers, 'OpenStack-API-Version': 'compute 2.47' },
+        }).then(r => r.json()),
         call(`${cinderUrl}/volumes/detail`, { headers }).then(r => r.json()),
       ]);
       return {
