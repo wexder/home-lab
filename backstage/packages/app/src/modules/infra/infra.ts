@@ -105,6 +105,28 @@ export function findInfraProblems(checks: InfraChecks): InfraProblem[] {
   return [...down, ...names];
 }
 
+export type OwnerDatabases = {
+  owner: string;
+  cluster?: string;
+  names: string[];
+  ready: boolean;
+};
+
+/** Apps with many databases, as Backstage, are one row. */
+export function groupByOwner(
+  databases: Kubernetes['databases'],
+): OwnerDatabases[] {
+  const owners = new Map<string, OwnerDatabases>();
+  for (const { name, owner, cluster, ready } of databases) {
+    const key = `${cluster}/${owner}`;
+    const row = owners.get(key) ?? { owner, cluster, names: [], ready: true };
+    row.names.push(name);
+    row.ready = row.ready && ready;
+    owners.set(key, row);
+  }
+  return [...owners.values()].sort((a, b) => a.owner.localeCompare(b.owner));
+}
+
 export function sumBy<T>(
   items: T[],
   key: (item: T) => string,

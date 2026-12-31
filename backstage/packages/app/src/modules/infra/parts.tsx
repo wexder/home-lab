@@ -17,6 +17,13 @@ import { ReactNode } from 'react';
 
 const useStyles = makeStyles(theme => ({
   section: { marginBottom: theme.spacing(4) },
+  titleBar: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing(1),
+  },
   heading: { marginBottom: theme.spacing(0.5) },
   hint: { marginBottom: theme.spacing(1.5) },
   table: {
@@ -111,18 +118,24 @@ export const EntityName = ({
 export const Section = ({
   title,
   hint,
+  action,
   children,
 }: {
   title: string;
   hint?: ReactNode;
+  /** Button next to the title. */
+  action?: ReactNode;
   children: ReactNode;
 }) => {
   const classes = useStyles();
   return (
     <section className={classes.section}>
-      <Typography variant="h6" component="h2" className={classes.heading}>
-        {title}
-      </Typography>
+      <div className={classes.titleBar}>
+        <Typography variant="h6" component="h2" className={classes.heading}>
+          {title}
+        </Typography>
+        {action}
+      </div>
       {hint && (
         <Typography
           variant="body2"

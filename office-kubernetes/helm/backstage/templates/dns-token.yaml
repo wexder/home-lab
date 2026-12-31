@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: backstage-dns
+  namespace: backstage
+spec:
+  encryptedData:
+    DNS_TOKEN: AgBkI375jB+iDbV/M5UZVUQOvOfsKO5kjH3VM7RlOydZTTZF4GvyqqT3FcElkx5UljcPgD4sKpX95GdZqU4pvEO0J7rm4LbcGjEBffyd23+25AufybB1cQ+IWxqDhkcdAjb/72sxQ/HajV+k+od2EBTTsalvCz/5eOuFSXygzKGPu8zRdfcSwyavqxOr1zvXuV8B9cwbCZMBDbJ9VYzuQqvtdOXVNV57DoVt7D8oBBSXdwjK72Pa6KpiBqclEkrXLedigf0IcSJQUwirWAn25NKPS5rR9t0ASsJdp1eTktxPRpZiIkJeuzNixts6nFjPNH+V7lBMuSRORNlUQ3EaUHDZ6w8pLdmAn4tICbG2pSOatnSXaZuxf2p7XQ/khrtl8eG4Rfbp4ACL2aC1NYMoaea0yBmtnwtj3ReQPhk8bohUPSXjBXqyNnN10aU1Z/LxO+irHhRJzZHV3f6HWTCKRoCNiJzAROl51O+nfdah7phi1rfeL+NguTY5N8zACCX9OEimaQyUW9M/8Gb1DaG3RboDqh9Khz8uTl70iseHGMSM8Hbbr5d2r1GCK9pGwf6qyf0ytvGuc71RPlIyEpQGMopb4RxUZx/8n/7a28GVicUVvjz1NJWZ2ZbntdnbgYrnzYGcwREQZeRAJGQeN42dvI57yXmPfqNaHe27R2EB7bzCjGT0DYRcA/lvRJbiskKLUVnqEm5D3NqGCjAe98ymLid9FPtX4DjIVXv0QlpeKOglkfayocFpRDK8yXX4sBG/mMwMRH9L8rp+dJhWWrn7vloE
+  template:
+    metadata:
+      name: backstage-dns
+      namespace: backstage

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Seals the inventory of the lab (VLANs, devices, DNS names) for Backstage into
+# Seals the inventory of the lab (VLANs, devices, first DNS records) for Backstage into
 # templates/inventory.yaml. It has internal addresses, so the source is not in
 # this public repository but in datacenter-lab, portal/inventory.json. Its
 # format: backstage/packages/backend/src/plugins/infra/inventory.ts.
@@ -13,8 +13,8 @@ set -euo pipefail
 inventory=${1:?usage: $0 <inventory.json>}
 out=$(cd "$(dirname "$0")" && pwd)/templates/inventory.yaml
 
-value=$(jq -ce 'select(.vlans and .devices and .names)' "$inventory") || {
-  echo "$inventory: not JSON with vlans, devices and names" >&2
+value=$(jq -ce 'select(.vlans and .devices and .zones)' "$inventory") || {
+  echo "$inventory: not JSON with vlans, devices and zones" >&2
   exit 1
 }
 tmp=$(mktemp)

@@ -3,10 +3,10 @@ import {
   fetchApiRef,
   useApi,
 } from '@backstage/core-plugin-api';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import useAsyncFn from 'react-use/esm/useAsyncFn';
 import useInterval from 'react-use/esm/useInterval';
-import { InfraChecks, InfraState } from './types';
+import { Dns, InfraChecks, InfraState, RecordInput } from './types';
 
 const REFRESH_MS = 60 * 1000;
 
@@ -29,7 +29,40 @@ function useInfra<T>(path: string) {
     if (!document.hidden) refresh();
   }, REFRESH_MS);
 
-  return { value, error };
+  return { value, error, refresh };
+}
+
+/** Names with their DNS servers, and how to change them. */
+export function useDns(onChange: () => void) {
+  const discoveryApi = useApi(discoveryApiRef);
+  const { fetch } = useApi(fetchApiRef);
+  const { value, error, refresh } = useInfra<Dns>('dns');
+
+  const send = useCallback(
+    async (method: string, id?: string, body?: RecordInput) => {
+      const url = `${await discoveryApi.getBaseUrl('infra')}/dns/records`;
+      const response = await fetch(id ? `${url}/${id}` : url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body && JSON.stringify(body),
+      });
+      if (!response.ok) {
+        const answer = await response.json().catch(() => undefined);
+        throw new Error(answer?.error?.message ?? `HTTP ${response.status}`);
+      }
+      await refresh();
+      onChange();
+    },
+    [discoveryApi, fetch, refresh, onChange],
+  );
+
+  return {
+    value,
+    error,
+    save: (input: RecordInput, id?: string) =>
+      send(id ? 'PUT' : 'POST', id, input),
+    remove: (id: string) => send('DELETE', id),
+  };
 }
 
 /** VMs, networks, volumes and databases. */

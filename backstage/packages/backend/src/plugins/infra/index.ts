@@ -11,24 +11,31 @@ import {
 } from '../../modules/openstack/client';
 import { findHost, nameServers } from '../../modules/openstack/entities';
 import { checkName, checkPort } from './checks';
+import { dnsRouter, ZONE_FILES } from './dns';
 import { parseInventory } from './inventory';
 import { getInCluster, listRoutes, readCluster } from './kubernetes';
+import { fullName, RecordStore } from './records';
 
 const CACHE_MS = 60_000;
 
 /** Everyone who looks within a minute gets the same answer. */
 export function cached<T>(load: () => Promise<T>, now = Date.now) {
   let last: { since: number; value: Promise<T> } | undefined;
-  return () => {
+  const read = () => {
     if (!last || now() - last.since > CACHE_MS) {
-      last = { since: now(), value: load() };
+      const entry = { since: now(), value: load() };
+      last = entry;
       // Do not keep an error.
-      last.value.catch(() => {
-        last = undefined;
+      entry.value.catch(() => {
+        if (last === entry) last = undefined;
       });
     }
     return last.value;
   };
+  read.clear = () => {
+    last = undefined;
+  };
+  return read;
 }
 
 /** One source being down must not hide the others. */
@@ -45,19 +52,25 @@ async function section<T>(
   }
 }
 
-/** Read-only API behind the pages Machines, Network, DNS and Storage. */
+/** API behind the pages Machines, Network, DNS, Storage and Databases. */
 export default createBackendPlugin({
   pluginId: 'infra',
   register(reg) {
     reg.registerInit({
       deps: {
         config: coreServices.rootConfig,
+        database: coreServices.database,
         http: coreServices.httpRouter,
+        httpAuth: coreServices.httpAuth,
         logger: coreServices.logger,
       },
-      async init({ config, http, logger }) {
+      async init({ config, database, http, httpAuth, logger }) {
         const inventory = parseInventory(
           config.getOptionalString('homelab.inventory'),
+        );
+        const store = await RecordStore.create(
+          await database.getClient(),
+          inventory.zones,
         );
         const credentials = readCredentials(config);
         const hosts = config.getOptionalStringArray('openstack.hosts') ?? [];
@@ -120,9 +133,10 @@ export default createBackendPlugin({
         });
 
         const checks = cached(async () => {
-          const routes = await section('the routes', logger, () =>
-            listRoutes(getInCluster),
-          );
+          const [routes, records] = await Promise.all([
+            section('the routes', logger, () => listRoutes(getInCluster)),
+            store.records(),
+          ]);
           const names = [
             ...(routes.data ?? []).map(route => ({
               name: route.name,
@@ -130,7 +144,13 @@ export default createBackendPlugin({
               namespace: route.namespace,
               watch: true,
             })),
-            ...inventory.names,
+            ...records
+              .filter(r => r.check)
+              .map(r => ({
+                name: fullName(r.zone, r.name),
+                description: r.description,
+                watch: true,
+              })),
           ];
           const [checkedNames, devices] = await Promise.all([
             Promise.all(
@@ -151,7 +171,7 @@ export default createBackendPlugin({
           };
         });
 
-        // Both need a login: that is the default of Backstage's router.
+        // These need a login: that is the default of Backstage's router.
         const router = Router();
         router.get('/state', async (_, res) => {
           res.json(await state());
@@ -159,7 +179,18 @@ export default createBackendPlugin({
         router.get('/checks', async (_, res) => {
           res.json(await checks());
         });
+        router.use(
+          dnsRouter({
+            store,
+            servers: inventory.devices.filter(d => d.kind === 'dns'),
+            token: config.getOptionalString('homelab.dnsToken'),
+            httpAuth,
+            logger,
+            onChange: checks.clear,
+          }),
+        );
         http.use(router);
+        http.addAuthPolicy({ path: ZONE_FILES, allow: 'unauthenticated' });
       },
     });
   },

@@ -13,7 +13,7 @@ subjects:
     name: backstage
     namespace: backstage
 ---
-# The pages Machines, Network, DNS and Storage: "view" does not cover these.
+# The pages Machines, Network, DNS, Storage and Databases: "view" does not cover these.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -26,7 +26,7 @@ rules:
     resources: ["gateways", "httproutes"]
     verbs: ["get", "list"]
   - apiGroups: ["postgresql.cnpg.io"]
-    resources: ["databases"]
+    resources: ["databases", "clusters"]
     verbs: ["get", "list"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1

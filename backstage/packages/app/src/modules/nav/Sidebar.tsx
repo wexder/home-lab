@@ -39,6 +39,7 @@ export const SidebarContent = NavContentBlueprint.make({
             {nav.take('page:infra/network')}
             {nav.take('page:infra/dns')}
             {nav.take('page:infra/storage')}
+            {nav.take('page:infra/databases')}
             {nav.take('page:scaffolder')}
             <SidebarDivider />
             <SidebarScrollWrapper>

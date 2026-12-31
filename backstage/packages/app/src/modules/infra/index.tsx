@@ -3,6 +3,7 @@ import {
   createRouteRef,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
+import DatabasesIcon from '@material-ui/icons/TableChart';
 import DnsIcon from '@material-ui/icons/Language';
 import MachinesIcon from '@material-ui/icons/Dns';
 import NetworkIcon from '@material-ui/icons/DeviceHub';
@@ -14,6 +15,7 @@ const routes = {
   network: createRouteRef(),
   dns: createRouteRef(),
   storage: createRouteRef(),
+  databases: createRouteRef(),
 };
 
 const machinesPage = PageBlueprint.make({
@@ -60,9 +62,20 @@ const storagePage = PageBlueprint.make({
   },
 });
 
+const databasesPage = PageBlueprint.make({
+  name: 'databases',
+  params: {
+    path: '/databases',
+    routeRef: routes.databases,
+    title: 'Databases',
+    icon: <DatabasesIcon fontSize="inherit" />,
+    loader: () => import('./DatabasesPage').then(m => <m.DatabasesPage />),
+  },
+});
+
 /** What the apps run on; data from the backend plugin of the same name. */
 export const infraPlugin = createFrontendPlugin({
   pluginId: 'infra',
-  extensions: [machinesPage, networkPage, dnsPage, storagePage],
+  extensions: [machinesPage, networkPage, dnsPage, storagePage, databasesPage],
   routes,
 });

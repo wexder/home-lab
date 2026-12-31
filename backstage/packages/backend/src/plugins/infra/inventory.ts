@@ -31,13 +31,23 @@ const inventorySchema = z.object({
       }),
     )
     .default([]),
-  names: z
+  /** Only what a zone starts with: later it is edited on the page DNS. */
+  zones: z
     .array(
       z.object({
         name: z.string(),
-        description: z.string(),
-        /** Report on the home page when it does not answer. */
-        watch: z.boolean().default(false),
+        serial: z.number(),
+        nameServers: z.array(z.string()),
+        records: z.array(
+          z.object({
+            name: z.string(),
+            type: z.enum(['A', 'CNAME']).default('A'),
+            value: z.string(),
+            description: z.string().default(''),
+            check: z.boolean().default(false),
+            warning: z.string().optional(),
+          }),
+        ),
       }),
     )
     .default([]),

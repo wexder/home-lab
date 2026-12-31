@@ -59,7 +59,13 @@ templates cannot open pull requests.
 and seals it into `templates/openstack-login.yaml`. Commit, push, restart
 Backstage. Without the Secret the catalog just has no OpenStack entities.
 
-## Inventory (VLANs, devices, DNS names)
+## DNS token
+
+`dns-token.sh` seals a new random token into `templates/dns-token.yaml`. The DNS
+servers need it to fetch their zones (`docs/backstage.md`, "DNS"). Without the
+Secret nobody can fetch them, and the servers keep what they have.
+
+## Inventory (VLANs, devices, first DNS records)
 
 `inventory.sh <datacenter-lab>/portal/inventory.json` seals it into
 `templates/inventory.yaml`. Commit, push, restart Backstage. Without the Secret

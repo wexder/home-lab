@@ -15,7 +15,6 @@ import {
   Section,
   State,
 } from './parts';
-import { Kubernetes } from './types';
 import { useInfraState } from './useInfra';
 
 const useStyles = makeStyles({
@@ -53,7 +52,6 @@ type Volume = {
   ok: boolean;
   status: string;
 };
-type Database = Kubernetes['databases'][number];
 
 const VOLUME_COLUMNS: Column<Volume>[] = [
   {
@@ -75,30 +73,12 @@ const VOLUME_COLUMNS: Column<Volume>[] = [
   },
 ];
 
-const DATABASE_COLUMNS: Column<Database>[] = [
-  {
-    title: 'Name',
-    whole: true,
-    render: ({ name, ready }) => (
-      <State
-        level={ready ? 'ok' : 'error'}
-        label={ready ? 'Ready' : 'Not ready'}
-      >
-        {name}
-      </State>
-    ),
-  },
-  { title: 'Owner', render: ({ owner }) => owner },
-  { title: 'Server', render: ({ cluster }) => cluster ?? '–' },
-];
-
-/** Volumes of the apps and VMs, and the databases. */
+/** Volumes of the apps and VMs. */
 export const StoragePage = () => {
   const classes = useStyles();
   const { value, error } = useInfraState();
   const [text, setText] = useState('');
   const [place, setPlace] = useState<string>();
-  const [databaseText, setDatabaseText] = useState('');
   const { openstack, kubernetes } = value ?? {};
 
   const volumes: Volume[] = [
@@ -182,27 +162,6 @@ export const StoragePage = () => {
             />
           </Section>
         </>
-      )}
-      {kubernetes?.data && (
-        <Section
-          title="PostgreSQL databases"
-          hint={`${kubernetes.data.databases.length} databases, all on one shared server.`}
-        >
-          <Filter
-            label="Database or owner"
-            text={databaseText}
-            onText={setDatabaseText}
-          />
-          <DataTable
-            label="PostgreSQL databases"
-            columns={DATABASE_COLUMNS}
-            rowKey={d => `${d.cluster}/${d.name}`}
-            empty="No database matches."
-            rows={kubernetes.data.databases.filter(d =>
-              matches(databaseText, d.name, d.owner),
-            )}
-          />
-        </Section>
       )}
     </Content>
   );

@@ -80,6 +80,14 @@ export type Kubernetes = {
     cluster?: string;
     ready: boolean;
   }[];
+  databaseServers: {
+    name: string;
+    namespace: string;
+    engine: string;
+    version?: string;
+    instances: number;
+    ready: number;
+  }[];
   certificates: {
     name: string;
     namespace: string;
@@ -121,6 +129,34 @@ export type Device = {
   address: string;
   entity?: string;
   up: boolean;
+};
+
+export type RecordInput = {
+  zone: string;
+  /** Without the zone; "@" is the zone itself. */
+  name: string;
+  type: 'A' | 'CNAME';
+  value: string;
+  description: string;
+  check: boolean;
+};
+
+export type DnsRecord = RecordInput & {
+  id: string;
+  warning?: string;
+  serial: number;
+  updatedBy?: string;
+  updatedAt: string;
+};
+
+export type Dns = {
+  records: DnsRecord[];
+  zones: {
+    name: string;
+    serial: number;
+    /** Without a serial the server did not answer. */
+    servers: { name: string; serial?: number }[];
+  }[];
 };
 
 export type InfraChecks = {

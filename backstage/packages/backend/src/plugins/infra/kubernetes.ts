@@ -76,18 +76,61 @@ export async function listRoutes(get: Get) {
   ) as { name: string; namespace: string; service?: string }[];
 }
 
-/** Networking and storage of the cluster, without anything secret. */
+const DATABASE_IMAGE =
+  /(?:^|\/)(percona-server|mysql|mariadb|valkey|redis|mongo)(?::([\w.-]+))?(?:@|$)/;
+const ENGINES: Record<string, string> = {
+  'percona-server': 'MySQL (Percona)',
+  mysql: 'MySQL',
+  mariadb: 'MariaDB',
+  valkey: 'Valkey',
+  redis: 'Redis',
+  mongo: 'MongoDB',
+};
+
+/** Workloads that run a database server or a cache, by their image. */
+export function findDatabaseServers(workloads: any[]) {
+  return workloads.flatMap(({ metadata, spec, status }) => {
+    const [, image, version] =
+      spec.template.spec.containers
+        .map((c: any) => c.image.match(DATABASE_IMAGE))
+        .find(Boolean) ?? [];
+    if (!image || !spec.replicas) return [];
+    return {
+      name: metadata.name as string,
+      namespace: metadata.namespace as string,
+      engine: ENGINES[image],
+      version: version as string | undefined,
+      instances: spec.replicas as number,
+      ready: (status?.readyReplicas ?? 0) as number,
+    };
+  });
+}
+
+/** Networking, storage and databases of the cluster, without anything secret. */
 export async function readCluster(get: Get) {
-  const [routes, gateways, services, nodes, claims, databases, certificates] =
-    await Promise.all([
-      listRoutes(get),
-      get('/apis/gateway.networking.k8s.io/v1/gateways'),
-      get('/api/v1/services'),
-      get('/api/v1/nodes'),
-      get('/api/v1/persistentvolumeclaims'),
-      get('/apis/postgresql.cnpg.io/v1/databases'),
-      get('/apis/cert-manager.io/v1/certificates'),
-    ]);
+  const [
+    routes,
+    gateways,
+    services,
+    nodes,
+    claims,
+    databases,
+    postgres,
+    statefulSets,
+    deployments,
+    certificates,
+  ] = await Promise.all([
+    listRoutes(get),
+    get('/apis/gateway.networking.k8s.io/v1/gateways'),
+    get('/api/v1/services'),
+    get('/api/v1/nodes'),
+    get('/api/v1/persistentvolumeclaims'),
+    get('/apis/postgresql.cnpg.io/v1/databases'),
+    get('/apis/postgresql.cnpg.io/v1/clusters'),
+    get('/apis/apps/v1/statefulsets'),
+    get('/apis/apps/v1/deployments'),
+    get('/apis/cert-manager.io/v1/certificates'),
+  ]);
   return {
     routes,
     gateways: gateways.items.map((g: any) => ({
@@ -125,6 +168,19 @@ export async function readCluster(get: Get) {
       cluster: d.spec.cluster?.name,
       ready: d.status?.applied === true,
     })),
+    databaseServers: [
+      ...postgres.items.map((c: any) => ({
+        name: c.metadata.name as string,
+        namespace: c.metadata.namespace as string,
+        engine: 'PostgreSQL',
+        version: c.status?.image?.match(/:([\w.-]+)/)?.[1] as
+          | string
+          | undefined,
+        instances: c.spec.instances as number,
+        ready: (c.status?.readyInstances ?? 0) as number,
+      })),
+      ...findDatabaseServers([...statefulSets.items, ...deployments.items]),
+    ],
     certificates: certificates.items.map((c: any) => ({
       name: c.metadata.name,
       namespace: c.metadata.namespace,

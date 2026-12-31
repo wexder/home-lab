@@ -1,7 +1,7 @@
 import { cached } from '.';
 import { judge } from './checks';
 import { parseInventory } from './inventory';
-import { listRoutes, toGiB } from './kubernetes';
+import { findDatabaseServers, listRoutes, toGiB } from './kubernetes';
 
 const now = Date.parse('2026-12-31T00:00:00Z');
 const expires = (days: number) =>
@@ -50,12 +50,31 @@ it('lists every host name of a route', async () => {
   ]);
 });
 
+it('finds database servers by their image', () => {
+  const workload = (name: string, image: string, replicas = 1) => ({
+    metadata: { name, namespace: 'x' },
+    spec: { replicas, template: { spec: { containers: [{ image }] } } },
+    status: { readyReplicas: replicas },
+  });
+  const found = findDatabaseServers([
+    workload('mysql', 'percona/percona-server:8.4.8-8.1'),
+    workload('cache', 'docker.io/valkey/valkey:9.0@sha256:abc'),
+    workload('operator', 'percona/percona-server-mysql-operator:1.1.0'),
+    workload('proxy', 'percona/haproxy:2.8'),
+    workload('off', 'redis:8', 0),
+  ]);
+  expect(found.map(s => [s.name, s.engine, s.version])).toEqual([
+    ['mysql', 'MySQL (Percona)', '8.4.8-8.1'],
+    ['cache', 'Valkey', '9.0'],
+  ]);
+});
+
 describe('parseInventory', () => {
   it('works without an inventory', () => {
     expect(parseInventory(undefined)).toEqual({
       vlans: [],
       devices: [],
-      names: [],
+      zones: [],
     });
   });
 
@@ -80,4 +99,7 @@ it('shares an answer for a minute, but not an error', async () => {
   time = 61_000;
   await read();
   expect(load).toHaveBeenCalledTimes(3);
+  read.clear();
+  await read();
+  expect(load).toHaveBeenCalledTimes(4);
 });

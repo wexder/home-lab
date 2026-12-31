@@ -126,6 +126,13 @@ backstage:
             name: backstage-inventory
             key: HOMELAB_INVENTORY
             optional: true
+      # The DNS servers fetch their zones with it (dns-token.sh).
+      - name: HOMELAB_DNS_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: backstage-dns
+            key: DNS_TOKEN
+            optional: true
       # Read-only OpenStack login for the catalog (openstack-login.sh).
       - name: OPENSTACK_AUTH_URL
         valueFrom:
@@ -413,6 +420,7 @@ backstage:
       # JSON from the Secret backstage-inventory; it stays in the backend.
       homelab:
         inventory: ${HOMELAB_INVENTORY}
+        dnsToken: ${HOMELAB_DNS_TOKEN}
 
       # VMs, volumes and networks in the catalog; skipped without the Secret above.
       openstack:

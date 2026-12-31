@@ -1,38 +1,17 @@
-import { Content, Link } from '@backstage/core-components';
-import Typography from '@material-ui/core/Typography';
-import { makeStyles } from '@material-ui/core/styles';
-import ArrowIcon from '@material-ui/icons/ArrowForward';
-import { Fragment, ReactNode } from 'react';
+import { Content } from '@backstage/core-components';
 import { Entrance, errorsOf, toEntrances } from './infra';
 import {
-  Card,
   Column,
   DataTable,
   EntityName,
   formatDate,
-  Level,
   LoadState,
   Section,
   shorten,
   State,
 } from './parts';
 import { InfraState, Kubernetes, OpenStack } from './types';
-import { useInfraChecks, useInfraState } from './useInfra';
-
-const useStyles = makeStyles(theme => ({
-  path: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'stretch',
-    gap: theme.spacing(1),
-    margin: 0,
-    padding: 0,
-    listStyle: 'none',
-    '& > li': { display: 'flex', alignItems: 'center' },
-    '& article': { minWidth: 130, height: '100%', boxSizing: 'border-box' },
-  },
-  name: { fontWeight: 600 },
-}));
+import { useInfraState } from './useInfra';
 
 type Vlan = InfraState['vlans'][number];
 type VmNetwork = OpenStack['networks'][number]['networks'][number] & {
@@ -110,76 +89,12 @@ const CERTIFICATE_COLUMNS: Column<Certificate>[] = [
   { title: 'Secret', whole: true, render: c => `${c.namespace}/${c.name}` },
 ];
 
-const Step = ({
-  name,
-  detail,
-  level,
-}: {
-  name: string;
-  detail: ReactNode;
-  level: Level;
-}) => (
-  <Card broken={level === 'error'}>
-    <Typography className={useStyles().name}>
-      <State level={level}>{name}</State>
-    </Typography>
-    <Typography variant="body2" color="textSecondary">
-      {detail}
-    </Typography>
-  </Card>
-);
-
-function toLevel(up: boolean | undefined): Level {
-  if (up === undefined) return 'unknown';
-  return up ? 'ok' : 'error';
-}
-
-/** From the switch to the gateway: how things reach each other. */
+/** VLANs, networks of the VMs, floating IPs and certificates. */
 export const NetworkPage = () => {
-  const classes = useStyles();
   const state = useInfraState();
-  const checks = useInfraChecks();
   const { openstack, kubernetes, vlans = [] } = state.value ?? {};
 
   const entrances = toEntrances(openstack?.data, kubernetes?.data);
-  const gateway = kubernetes?.data?.gateways[0];
-  const front = entrances.find(e => e.address === gateway?.address);
-  const dns = checks.value?.devices.find(d => d.kind === 'dns');
-  const router = checks.value?.devices.find(d => d.kind === 'network');
-  const apps = checks.value?.names.filter(n => n.namespace);
-  const answering = apps?.filter(n => n.level !== 'error').length;
-
-  const steps = [
-    {
-      name: dns?.name ?? 'Home DNS',
-      detail: 'Turns the name into an address',
-      level: toLevel(dns?.up),
-    },
-    {
-      name: router?.name ?? 'Router',
-      detail: 'Routes to the external network',
-      level: toLevel(router?.up),
-    },
-    {
-      name: 'Load balancer',
-      detail: front?.address ?? 'OpenStack',
-      level: toLevel(front?.up),
-    },
-    {
-      name: 'Gateway',
-      detail: 'HTTPS, picks the app by its name',
-      level: toLevel(gateway?.ready),
-    },
-    {
-      name: 'App',
-      detail: (
-        <Link to="/dns">
-          {apps ? `${answering} of ${apps.length} answer` : 'All names'}
-        </Link>
-      ),
-      level: toLevel(apps && answering === apps.length),
-    },
-  ];
   const vmNetworks = (openstack?.data?.networks ?? []).flatMap(
     ({ project, networks }) =>
       networks.filter(n => !n.external).map(n => ({ ...n, project })),
@@ -188,30 +103,9 @@ export const NetworkPage = () => {
   return (
     <Content>
       <LoadState
-        loaded={!!state.value && !!checks.value}
-        errors={[state.error, checks.error, ...errorsOf(openstack, kubernetes)]}
+        loaded={!!state.value}
+        errors={[state.error, ...errorsOf(openstack, kubernetes)]}
       />
-      {state.value && (
-        <Section
-          title="From a browser to an app"
-          hint="Every step has to work for https://<app>.k8s.local-k8s.tech."
-        >
-          <ol className={classes.path}>
-            {steps.map((step, i) => (
-              <Fragment key={step.name}>
-                {i > 0 && (
-                  <li aria-hidden>
-                    <ArrowIcon color="disabled" />
-                  </li>
-                )}
-                <li>
-                  <Step {...step} />
-                </li>
-              </Fragment>
-            ))}
-          </ol>
-        </Section>
-      )}
       {vlans.length > 0 && (
         <Section
           title="Physical networks"
