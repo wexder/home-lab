@@ -54,9 +54,11 @@
     "@terasky/backstage-plugin-kubernetes-ingestor": "patch:@terasky/backstage-plugin-kubernetes-ingestor@npm%3A4.3.0#~/.yarn/patches/@terasky-backstage-plugin-kubernetes-ingestor-npm-4.3.0-8ad262bb10.patch",
     "app": "link:../app",
     "better-sqlite3": "^12.0.0",
+    "express-promise-router": "^4.1.1",
     "node-gyp": "^10.0.0",
     "pg": "^8.11.3",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@backstage/cli": "^0.36.8"

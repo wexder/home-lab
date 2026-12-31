@@ -20,7 +20,7 @@ Local run: `cd backstage && yarn install && yarn start` (Node 24).
 
 | Integration | Access |
 |---|---|
-| Kubernetes plugin + ingestor (one Component per workload, System = namespace) | ServiceAccount `backstage`, ClusterRole `view` (no Secrets) plus read on CRDs — `templates/rbac.yaml` |
+| Kubernetes plugin + ingestor (one Component per workload, System = namespace) | ServiceAccount `backstage`, ClusterRole `view` (no Secrets) plus read on CRDs, nodes, gateways, routes and CNPG databases — `templates/rbac.yaml` |
 | Argo CD plugin | local account `backstage` (apiKey only, `role:readonly`) — `office-kubernetes/argocd/argocd-{cm,rbac-cm}.yaml` |
 | Database | CNPG `main-psql`, one database per plugin (`kustomize/postgres/databases/backstage.yaml`): **a new backend plugin needs its `backstage_plugin_<id>` database there first**, or the backend does not start |
 
@@ -58,6 +58,12 @@ templates cannot open pull requests.
 `openstack-login.sh` gives the read-only OpenStack user `portal` a new password
 and seals it into `templates/openstack-login.yaml`. Commit, push, restart
 Backstage. Without the Secret the catalog just has no OpenStack entities.
+
+## Inventory (VLANs, devices, DNS names)
+
+`inventory.sh <datacenter-lab>/portal/inventory.json` seals it into
+`templates/inventory.yaml`. Commit, push, restart Backstage. Without the Secret
+the pages show only what the cluster and OpenStack know.
 
 ## GitHub login
 

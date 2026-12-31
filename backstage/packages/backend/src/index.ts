@@ -43,8 +43,14 @@ backend.add(
 // See https://backstage.io/docs/features/software-catalog/configuration#subscribing-to-catalog-errors
 backend.add(import('@backstage/plugin-catalog-backend-module-logs'));
 
-// OpenStack projects, VMs and volumes (off without credentials)
+// OpenStack projects, VMs, volumes and networks (off without credentials)
 backend.add(import('./modules/openstack'));
+
+// Data of the pages Machines, Network, DNS and Storage
+backend.add(import('./plugins/infra'));
+
+// What uses the volumes, the media shares and the gateway of the cluster
+backend.add(import('./modules/cluster'));
 
 // permission plugin
 backend.add(import('@backstage/plugin-permission-backend'));

@@ -6,12 +6,12 @@ import {
   catalogProcessingExtensionPoint,
   EntityProviderConnection,
 } from '@backstage/plugin-catalog-node';
-import { listProjects } from './client';
+import { listNetworks, listProjects, readCredentials } from './client';
 import { toEntities } from './entities';
 
 /**
- * OpenStack projects, VMs and volumes as catalog entities, read with the
- * "portal" user (role reader). Off unless `openstack.username` is set.
+ * OpenStack projects, VMs, volumes and networks as catalog entities, read with
+ * the "portal" user (role reader). Off unless `openstack.username` is set.
  */
 export default createBackendModule({
   pluginId: 'catalog',
@@ -26,27 +26,28 @@ export default createBackendModule({
       },
       async init({ catalog, config, logger, scheduler }) {
         const openstack = config.getOptionalConfig('openstack');
-        const username = openstack?.getOptionalString('username');
-        if (!openstack || !username) {
+        const credentials = readCredentials(config);
+        if (!openstack || !credentials) {
           logger.info('OpenStack is not configured, skipping its entities');
           return;
         }
-        const credentials = {
-          authUrl: openstack.getString('authUrl').replace(/\/$/, ''),
-          username,
-          password: openstack.getString('password'),
-        };
         const mapping = {
           hosts: openstack.getOptionalStringArray('hosts') ?? [],
           volumeTypes:
             openstack.getOptional<Record<string, string>>('volumeTypes') ?? {},
           usedBy: openstack.getOptional<Record<string, string>>('usedBy') ?? {},
+          loadBalancers:
+            openstack.getOptional<Record<string, string>>('loadBalancers') ??
+            {},
         };
 
         const refresh = async (connection: EntityProviderConnection) => {
           // On an error nothing is applied: the catalog keeps the last state.
-          const projects = await listProjects(credentials);
-          const entities = toEntities(projects, mapping);
+          const [projects, networks] = await Promise.all([
+            listProjects(credentials),
+            listNetworks(credentials),
+          ]);
+          const entities = toEntities(projects, networks, mapping);
           await connection.applyMutation({
             type: 'full',
             entities: entities.map(entity => ({

@@ -35,6 +35,10 @@ export const SidebarContent = NavContentBlueprint.make({
           <SidebarGroup label="Menu" icon={<MenuIcon />}>
             {nav.take('page:home')}
             {nav.take('page:apps')}
+            {nav.take('page:infra/machines')}
+            {nav.take('page:infra/network')}
+            {nav.take('page:infra/dns')}
+            {nav.take('page:infra/storage')}
             {nav.take('page:scaffolder')}
             <SidebarDivider />
             <SidebarScrollWrapper>

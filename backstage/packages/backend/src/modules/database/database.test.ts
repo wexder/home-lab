@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parse, parseAllDocuments } from 'yaml';
 import { createDatabaseAction } from './action';
-import { addResources, addRole } from './edit';
+import { addDependent, addResources, addRole, findWorkload } from './edit';
 
 const CLUSTER = `apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
@@ -66,6 +66,31 @@ describe('edit', () => {
       KUSTOMIZATION.replace('  - b.yaml\n', '  - b.yaml\n  - c.yaml\n'),
     );
     expect(() => addResources(KUSTOMIZATION, ['a.yaml'])).toThrow('already');
+  });
+
+  it('adds an app to the right resource of the catalog', () => {
+    const entity = (name: string) =>
+      `# ${name}\nmetadata:\n  name: ${name}\nspec:\n  dependencyOf:\n    - component:default/a\n`;
+    const catalog = ['mysql', 'postgres', 'ceph'].map(entity).join('---\n');
+    const ref = 'component:default/shop-shop';
+    expect(addDependent(catalog, 'postgres', ref)).toBe(
+      [
+        entity('mysql'),
+        `${entity('postgres')}    - ${ref}\n`,
+        entity('ceph'),
+      ].join('---\n'),
+    );
+    expect(addDependent(catalog, 'postgres', 'component:default/a')).toBe(
+      catalog,
+    );
+    expect(() => addDependent(catalog, 'nope', ref)).toThrow('dependencyOf');
+  });
+
+  it('finds the workload only when there is one', () => {
+    const app =
+      'kind: Service\n---\nkind: Deployment\nmetadata: {name: shop}\n';
+    expect(findWorkload(['kind: Namespace', app])).toBe('shop');
+    expect(findWorkload([app, app])).toBeUndefined();
   });
 
   it('adds a role before the next key', () => {

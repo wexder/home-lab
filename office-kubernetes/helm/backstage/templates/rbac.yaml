@@ -13,6 +13,35 @@ subjects:
     name: backstage
     namespace: backstage
 ---
+# The pages Machines, Network, DNS and Storage: "view" does not cover these.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: backstage-infra-read
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["gateways", "httproutes"]
+    verbs: ["get", "list"]
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources: ["databases"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: backstage-infra-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: backstage-infra-read
+subjects:
+  - kind: ServiceAccount
+    name: backstage
+    namespace: backstage
+---
 # The ingestor lists CRDs to find custom workload types; "view" does not
 # cover apiextensions.
 apiVersion: rbac.authorization.k8s.io/v1

@@ -79,3 +79,38 @@ export function addRole(manifest: string, role: string, secret: string) {
   }
   return result;
 }
+
+/** Adds a component to dependencyOf of a Resource in catalog/platform.yaml. */
+export function addDependent(catalog: string, resource: string, ref: string) {
+  const read = (text: string) => parseAllDocuments(text).map(d => d.toJS());
+  const expected = read(catalog);
+  const dependents = expected.find(d => d?.metadata?.name === resource)?.spec
+    ?.dependencyOf;
+  if (!Array.isArray(dependents)) {
+    throw new Error(`${resource} has no dependencyOf in the catalog`);
+  }
+  // An app can have more than one database.
+  if (dependents.includes(ref)) return catalog;
+  dependents.push(ref);
+  const result = catalog
+    .split(/^---$/m)
+    .map(text =>
+      parse(text)?.metadata?.name === resource
+        ? insertAfterList(text, /^ {2}dependencyOf:/, [`    - ${ref}`])
+        : text,
+    )
+    .join('---');
+  if (!isDeepStrictEqual(read(result), expected)) {
+    throw new Error(`could not add ${ref} to the catalog`);
+  }
+  return result;
+}
+
+/** The only Deployment, StatefulSet or DaemonSet in these manifests. */
+export function findWorkload(manifests: string[]): string | undefined {
+  const names = manifests
+    .flatMap(text => parseAllDocuments(text).map(d => d.toJS()))
+    .filter(d => ['Deployment', 'StatefulSet', 'DaemonSet'].includes(d?.kind))
+    .map(d => d.metadata.name as string);
+  return names.length === 1 ? names[0] : undefined;
+}

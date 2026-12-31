@@ -3,8 +3,8 @@ import { promises as fs } from 'node:fs';
 import { dirname } from 'node:path';
 import { resolveSafeChildPath } from '@backstage/backend-plugin-api';
 import { createTemplateAction } from '@backstage/plugin-scaffolder-node';
-import { stringify } from 'yaml';
-import { addResources, addRole } from './edit';
+import { parse, stringify } from 'yaml';
+import { addDependent, addResources, addRole, findWorkload } from './edit';
 import { sealedSecret } from './seal';
 
 const HOST = 'main-psql-rw.postgres.svc.cluster.local';
@@ -28,10 +28,15 @@ export const createDatabaseAction = (getCertificate: () => Promise<string>) =>
         repoPath: z =>
           z.string().describe('Copy of office-kubernetes/kustomize'),
         targetPath: z => z.string().describe('Where the changed files go'),
+        catalogPath: z =>
+          z.string().optional().describe('Copy of catalog/platform.yaml'),
+        catalogTargetPath: z =>
+          z.string().optional().describe('Where the changed catalog goes'),
       },
     },
     async handler(ctx) {
       const { name, app, repoPath, targetPath } = ctx.input;
+      const { catalogPath, catalogTargetPath } = ctx.input;
       if (app === 'postgres') throw new Error('choose the app, not postgres');
       const repo = resolveSafeChildPath(ctx.workspacePath, repoPath);
       const target = resolveSafeChildPath(ctx.workspacePath, targetPath);
@@ -99,5 +104,37 @@ export const createDatabaseAction = (getCertificate: () => Promise<string>) =>
         `${app}/kustomization.yaml`,
         addResources(appFiles, [`${name}-database-secret.yaml`]),
       );
+
+      if (!catalogPath || !catalogTargetPath) return;
+      const files = (parse(appFiles).resources as string[]).filter(file =>
+        /^[^:]+\.ya?ml$/.test(file),
+      );
+      const workload = findWorkload(
+        await Promise.all(files.map(file => read(`${app}/${file}`))),
+      );
+      if (!workload) {
+        ctx.logger.warn(
+          'The app does not have exactly one workload: add it to dependencyOf of postgres in catalog/platform.yaml by hand',
+        );
+        return;
+      }
+      const catalog = await fs.readFile(
+        resolveSafeChildPath(ctx.workspacePath, catalogPath),
+        'utf8',
+      );
+      const catalogTarget = resolveSafeChildPath(
+        ctx.workspacePath,
+        catalogTargetPath,
+      );
+      await fs.mkdir(dirname(catalogTarget), { recursive: true });
+      await fs.writeFile(
+        catalogTarget,
+        addDependent(
+          catalog,
+          'postgres',
+          `component:default/${workload}-${namespace}`,
+        ),
+      );
+      ctx.logger.info('Wrote catalog/platform.yaml');
     },
   });

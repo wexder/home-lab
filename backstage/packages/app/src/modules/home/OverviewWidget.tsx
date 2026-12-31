@@ -6,6 +6,7 @@ import Typography from '@material-ui/core/Typography';
 import { makeStyles } from '@material-ui/core/styles';
 import { ComponentType } from 'react';
 import useAsync from 'react-use/esm/useAsync';
+import { useInfraChecks } from '../infra/useInfra';
 import { countPods, findArgoProblems } from './health';
 import { useClusterState } from './useClusterState';
 
@@ -67,6 +68,7 @@ export const OverviewWidget = () => {
   const identityApi = useApi(identityApiRef);
   const catalogApi = useApi(catalogApiRef);
   const cluster = useClusterState();
+  const { value: checks } = useInfraChecks();
 
   const { value: name } = useAsync(async () => {
     const { userEntityRef } = await identityApi.getBackstageIdentity();
@@ -98,6 +100,21 @@ export const OverviewWidget = () => {
     pods = { good: ready, total };
   }
 
+  let hosts: Count;
+  if (checks?.devices.length) {
+    const all = checks.devices.filter(d => d.kind === 'host');
+    hosts = { good: all.filter(d => d.up).length, total: all.length };
+  }
+  let names: Count;
+  if (checks) {
+    // Names of machines that are gone are not counted.
+    const all = checks.names.filter(n => n.watch);
+    names = {
+      good: all.filter(n => n.level === 'ok').length,
+      total: all.length,
+    };
+  }
+
   const stats: { label: string; count: Count; to: string }[] = [
     {
       label: 'Apps healthy',
@@ -112,8 +129,10 @@ export const OverviewWidget = () => {
     {
       label: 'VMs running',
       count: vms,
-      to: '/catalog?filters[kind]=resource&filters[type]=virtual-machine',
+      to: '/machines',
     },
+    { label: 'Hosts up', count: hosts, to: '/machines' },
+    { label: 'Names answer', count: names, to: '/dns' },
   ];
 
   return (

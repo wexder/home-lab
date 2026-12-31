@@ -45,6 +45,12 @@ spec:
       input:
         url: https://github.com/wexder/home-lab/tree/feature%252Frework-to-nix/office-kubernetes/kustomize/${{ parameters.app }}
         targetPath: ./repo/${{ parameters.app }}
+    - id: fetch-catalog
+      name: Read the catalog
+      action: fetch:plain:file
+      input:
+        url: https://github.com/wexder/home-lab/blob/feature%252Frework-to-nix/catalog/platform.yaml
+        targetPath: ./platform.yaml
     - id: database
       name: Add the database
       action: homelab:postgres:database
@@ -52,7 +58,9 @@ spec:
         name: ${{ parameters.name }}
         app: ${{ parameters.app }}
         repoPath: ./repo
-        targetPath: ./changes
+        targetPath: ./changes/office-kubernetes/kustomize
+        catalogPath: ./platform.yaml
+        catalogTargetPath: ./changes/catalog/platform.yaml
     - id: pr
       name: Open pull request
       action: publish:github:pull-request
@@ -61,13 +69,13 @@ spec:
         branchName: backstage/new-database-${{ parameters.name }}
         targetBranchName: feature/rework-to-nix
         sourcePath: ./changes
-        targetPath: office-kubernetes/kustomize
         title: 'feat: database ${{ parameters.name }} for ${{ parameters.app }}'
         description: |
           Database and login `${{ parameters.name }}` on main-psql.
 
           After the merge, use the Secret `${{ parameters.name }}-database` in
-          the app, for example with `envFrom`.
+          the app, for example with `envFrom`. The app is also listed under
+          PostgreSQL in the catalog.
 
           Created with the Backstage template "New database".
   output:

@@ -119,6 +119,13 @@ backstage:
             name: backstage-github
             key: GITHUB_TOKEN
             optional: true
+      # VLANs, devices and DNS names of the lab (inventory.sh).
+      - name: HOMELAB_INVENTORY
+        valueFrom:
+          secretKeyRef:
+            name: backstage-inventory
+            key: HOMELAB_INVENTORY
+            optional: true
       # Read-only OpenStack login for the catalog (openstack-login.sh).
       - name: OPENSTACK_AUTH_URL
         valueFrom:
@@ -403,7 +410,11 @@ backstage:
           - type: url
             target: https://github.com/wexder/home-lab/blob/feature%252Frework-to-nix/catalog-info.yaml
 
-      # VMs and volumes in the catalog; skipped without the Secret above.
+      # JSON from the Secret backstage-inventory; it stays in the backend.
+      homelab:
+        inventory: ${HOMELAB_INVENTORY}
+
+      # VMs, volumes and networks in the catalog; skipped without the Secret above.
       openstack:
         authUrl: ${OPENSTACK_AUTH_URL}
         username: ${OPENSTACK_USERNAME}
@@ -416,6 +427,8 @@ backstage:
           truenas-iscsi: resource:default/truenas
         usedBy:
           k8s: component:default/home-lab
+        loadBalancers:
+          gateway-system/cilium-gateway-web: resource:default/web-gateway
 
       integrations:
         github:

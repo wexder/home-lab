@@ -53,7 +53,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Location
 metadata:
   name: home-lab-platform
-  description: Databases and storage, with the apps that depend on them.
+  description: Hosts, network, DNS, databases and storage.
 spec:
   targets:
     - ./catalog/platform.yaml

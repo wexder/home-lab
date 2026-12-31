@@ -59,7 +59,7 @@ Some charts restart the app for new annotations. Describe such an app in
 
 ## The Apps page
 
-One card per app: status, image tag, what it needs (`catalog/platform.yaml`)
+One card per app: status, image tag, what it needs (see below)
 and its parts, which are the other workloads in its namespace. Parts are left
 out when several apps share a namespace. The complete table is under
 "Everything".
@@ -73,7 +73,16 @@ runs and grey when the state cannot be read.
 
 ## What an app depends on
 
-`catalog/platform.yaml` lists the shared databases and storage with the apps
-that use them. Open one in Backstage (e.g. PostgreSQL) to see everything that
-breaks with it. When an app starts using one, add its component
-(`<workload>-<namespace>`) to `dependencyOf` there.
+Backstage finds these by looking at the cluster every five minutes:
+
+- volumes on TrueNAS (`cluster-volumes`) and media shares (`media-shares`), from
+  what the workload mounts;
+- the web gateway, from the `HTTPRoute`s.
+
+Databases cannot be seen from outside the app. `catalog/platform.yaml` lists
+them with the apps that use them; the template "New database" adds the app
+there. When an app starts using one in another way, add its component
+(`<workload>-<namespace>`) to `dependencyOf`.
+
+Open one of them in Backstage (e.g. PostgreSQL) to see everything that breaks
+with it.

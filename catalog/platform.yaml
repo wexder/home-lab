@@ -1,6 +1,8 @@
-# What the apps rely on: open one of these in Backstage to see everything that
-# breaks with it. The dependents are listed here (dependencyOf) and not as
+# What the lab is made of: open one of these in Backstage to see everything that
+# breaks with it. Who uses a database is listed here (dependencyOf) and not as
 # annotations on the apps, because some charts restart the app for those.
+# Backstage finds the rest by itself (backend modules "cluster" and
+# "openstack"): cluster-volumes, media-shares, web-gateway, VMs and networks.
 # Component names are <workload>-<namespace>. See docs/apps.md.
 ---
 apiVersion: backstage.io/v1alpha1
@@ -16,49 +18,6 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
-  name: truenas-iscsi
-  title: TrueNAS iSCSI volumes
-  description: Volumes of the storage class freenas-iscsi-csi. After an outage of more than two minutes they turn read-only until the pod is restarted
-spec:
-  type: storage
-  owner: group:default/home-lab
-  dependsOn:
-    - resource:default/truenas
-  dependencyOf:
-    - component:default/garage-storage-0-garage-operator
-    - component:default/jellyfin-jellyfin
-    - component:default/kavita-kavita
-    - component:default/libgendex-libgendex-libgendex
-    - component:default/netbox-housekeeping-netbox
-    - component:default/netbox-netbox
-    - component:default/netbox-worker-netbox
-    - component:default/odoo-odoo
-    - component:default/transmission-transmission
-    - component:default/valkey-valkey
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: truenas-nfs
-  title: TrueNAS media shares
-  description: NFS shares with media and photos
-spec:
-  type: storage
-  owner: group:default/home-lab
-  dependsOn:
-    - resource:default/truenas
-  dependencyOf:
-    - component:default/immich-server-immich
-    - component:default/jellyfin-jellyfin
-    - component:default/kavita-kavita
-    - component:default/libgendex-libgendex-libgendex
-    - component:default/radarr-media
-    - component:default/sonarr-media
-    - component:default/transmission-transmission
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
   name: postgres
   title: PostgreSQL main-psql
   description: Shared CloudNativePG cluster, one instance (namespace postgres)
@@ -66,7 +25,7 @@ spec:
   type: database
   owner: group:default/home-lab
   dependsOn:
-    - resource:default/truenas-iscsi
+    - resource:default/cluster-volumes
   dependencyOf:
     - component:default/backstage-backstage
     - component:default/immich-server-immich
@@ -90,7 +49,7 @@ spec:
   type: database
   owner: group:default/home-lab
   dependsOn:
-    - resource:default/truenas-iscsi
+    - resource:default/cluster-volumes
     - component:default/mysql-ps-db-mysql-mysql
   dependencyOf:
     - component:default/mysql-ps-db-haproxy-mysql
@@ -120,6 +79,8 @@ metadata:
 spec:
   type: host
   owner: group:default/home-lab
+  dependsOn:
+    - resource:default/ruckus-switch
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -130,6 +91,8 @@ metadata:
 spec:
   type: host
   owner: group:default/home-lab
+  dependsOn:
+    - resource:default/ruckus-switch
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -140,6 +103,8 @@ metadata:
 spec:
   type: host
   owner: group:default/home-lab
+  dependsOn:
+    - resource:default/ruckus-switch
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -200,3 +165,58 @@ metadata:
 spec:
   type: host
   owner: group:default/home-lab
+  dependsOn:
+    - resource:default/ruckus-switch
+# Network. Addresses are not in this public repository; the pages Network, DNS
+# and Machines show them (office-kubernetes/helm/backstage/inventory.sh).
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: unifi-gateway
+  title: UniFi gateway
+  description: Router between all networks and to the internet
+spec:
+  type: network-device
+  owner: group:default/home-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ruckus-switch
+  title: Ruckus switch
+  description: ICX7150 with the ports of the servers and their iDRACs, trunk to the UniFi gateway
+spec:
+  type: network-device
+  owner: group:default/home-lab
+  dependsOn:
+    - resource:default/unifi-gateway
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: home-dns
+  title: Home DNS
+  description: CoreDNS for local-k8s.tech and Caddy for *.office.local-k8s.tech, a VM on TrueNAS
+spec:
+  type: dns
+  owner: group:default/home-lab
+  dependsOn:
+    - resource:default/truenas
+  dependencyOf:
+    - component:default/home-lab
+    - resource:default/web-gateway
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cluster-dns
+  title: Cluster DNS
+  description: CoreDNS inside Kubernetes, for the names of Services
+spec:
+  type: dns
+  owner: group:default/home-lab
+  dependsOn:
+    - resource:default/home-dns
+  dependencyOf:
+    - component:default/home-lab

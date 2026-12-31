@@ -5,6 +5,7 @@ import argocdPlugin, {
 } from '@backstage-community/plugin-argocd';
 import { appCardModule, appsPlugin } from './modules/apps';
 import { navModule } from './modules/nav';
+import { infraPlugin } from './modules/infra';
 import { homeModule } from './modules/home';
 import { signInModule } from './modules/signIn';
 import { themeModule } from './modules/theme';
@@ -16,6 +17,7 @@ export default createApp({
     argocdTranslationsModule,
     appsPlugin,
     appCardModule,
+    infraPlugin,
     navModule,
     homeModule,
     signInModule,
