@@ -126,13 +126,6 @@ backstage:
             name: backstage-inventory
             key: HOMELAB_INVENTORY
             optional: true
-      # The DNS servers fetch their zones with it (dns-token.sh).
-      - name: HOMELAB_DNS_TOKEN
-        valueFrom:
-          secretKeyRef:
-            name: backstage-dns
-            key: DNS_TOKEN
-            optional: true
       # Read-only OpenStack login for the catalog (openstack-login.sh).
       - name: OPENSTACK_AUTH_URL
         valueFrom:
@@ -151,6 +144,13 @@ backstage:
           secretKeyRef:
             name: backstage-openstack
             key: OPENSTACK_PASSWORD
+            optional: true
+      # Grafana token with the role Viewer (grafana-token.sh).
+      - name: GRAFANA_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: backstage-grafana
+            key: GRAFANA_TOKEN
             optional: true
       # GitHub login instead of guest access, once this Secret exists
       # (github-login.sh). APP_CONFIG_a_b sets the config key a.b.
@@ -420,7 +420,10 @@ backstage:
       # JSON from the Secret backstage-inventory; it stays in the backend.
       homelab:
         inventory: ${HOMELAB_INVENTORY}
-        dnsToken: ${HOMELAB_DNS_TOKEN}
+        # The page Monitoring; empty without the Secret above.
+        grafana:
+          url: https://grafana.office.local-k8s.tech
+          token: ${GRAFANA_TOKEN}
 
       # VMs, volumes and networks in the catalog; skipped without the Secret above.
       openstack:

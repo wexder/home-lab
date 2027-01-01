@@ -1,43 +1,46 @@
-import { Dns, DnsRecord, InfraChecks, NameCheck } from './types';
+import { Level } from './parts';
+import { Dns, DnsName, NameCheck } from './types';
 
-export function fullName({ zone, name }: Pick<DnsRecord, 'zone' | 'name'>) {
-  return name === '@' ? zone : `${name}.${zone}`;
+/** Every address that some server gives for the name. */
+export function addressesOf({ answers }: DnsName): string[] {
+  return [...new Set(answers.flatMap(a => a.addresses ?? []))];
 }
 
-export type NameRow = DnsRecord & {
-  fullName: string;
-  /** Absent when nobody asked for one, or before the first answer. */
-  result?: NameCheck;
-  /** DNS servers that do not have the last change yet. */
-  waitingFor: string[];
-};
-
-export function toNameRows(
-  dns: Dns | undefined,
-  checks: InfraChecks | undefined,
-): NameRow[] {
-  return (dns?.records ?? []).map(record => {
-    const name = fullName(record);
-    const zone = dns?.zones.find(z => z.name === record.zone);
-    return {
-      ...record,
-      fullName: name,
-      result: record.check
-        ? checks?.names.find(n => n.name === name && !n.namespace)
-        : undefined,
-      waitingFor: (zone?.servers ?? [])
-        .filter(s => s.serial !== undefined && s.serial < record.serial)
-        .map(s => s.name),
-    };
-  });
+/** Servers that answered, but not all the same. */
+function differ({ answers }: DnsName): boolean {
+  const given = answers.flatMap(a => (a.addresses ? [a.addresses.join()] : []));
+  return new Set(given).size > 1;
 }
 
-/** Zones in which a server is behind; a deleted name counts as well. */
+export function stateOf(
+  name: DnsName,
+  result: NameCheck | undefined,
+): { level: Level; text: string } {
+  if (differ(name)) {
+    return { level: 'warning', text: 'The DNS servers answer differently' };
+  }
+  if (!name.answers.some(a => a.addresses)) {
+    return { level: 'unknown', text: 'No DNS server answers' };
+  }
+  if (!addressesOf(name).length) return { level: 'error', text: 'Not in DNS' };
+  if (!name.check) return { level: 'ok', text: 'In DNS' };
+  if (!result) return { level: 'unknown', text: 'Checking…' };
+  return { level: result.level, text: result.problem ?? 'Answers' };
+}
+
+/** Zones of which another server has a newer version. */
 export function zonesBehind(dns: Dns | undefined, server: string): string[] {
   return (dns?.zones ?? [])
-    .filter(({ serial, servers }) => {
+    .filter(({ servers }) => {
       const has = servers.find(s => s.name === server)?.serial;
-      return has !== undefined && has < serial;
+      return has !== undefined && servers.some(s => (s.serial ?? 0) > has);
     })
+    .map(zone => zone.name);
+}
+
+/** Zones that changed after the list of names was written. */
+export function zonesNotListed(dns: Dns | undefined): string[] {
+  return (dns?.zones ?? [])
+    .filter(z => z.servers.some(s => (s.serial ?? 0) > z.listedSerial))
     .map(zone => zone.name);
 }

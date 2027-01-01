@@ -8,16 +8,17 @@ import {
 import Box from '@material-ui/core/Box';
 import Typography from '@material-ui/core/Typography';
 import { findInfraProblems } from '../infra/infra';
-import { useInfraChecks } from '../infra/useInfra';
+import { useInfraChecks, useMonitoring } from '../infra/useInfra';
 import { findArgoProblems, findPodProblems } from './health';
 import { useClusterState } from './useClusterState';
 
 const ARGOCD_URL = 'https://argocd.k8s.local-k8s.tech/applications/argocd';
 
-/** What is broken right now: apps, pods, devices and names. */
+/** What is broken right now: apps, pods, devices, names and alerts. */
 export const HealthWidget = () => {
   const value = useClusterState();
   const infra = useInfraChecks();
+  const monitoring = useMonitoring();
   if (!value) return <Progress />;
   const { argo, pods, at } = value;
   const argoProblems =
@@ -27,10 +28,14 @@ export const HealthWidget = () => {
       ? findPodProblems(pods.value, at.getTime())
       : undefined;
   const infraProblems = infra.value && findInfraProblems(infra.value);
+  const alerts = monitoring.value?.data?.alerts;
+  const monitoringError = monitoring.error ?? monitoring.value?.error;
   const allGood =
     argoProblems?.unhealthy.length === 0 &&
     podProblems?.length === 0 &&
-    infraProblems?.length === 0;
+    infraProblems?.length === 0 &&
+    // Without a token for Grafana there is nothing to know.
+    (alerts?.length === 0 || monitoring.value?.configured === false);
 
   return (
     <>
@@ -46,6 +51,18 @@ export const HealthWidget = () => {
           Cannot check devices and names: {String(infra.error)}
         </StatusError>
       )}
+      {monitoringError && (
+        <StatusError>
+          Cannot read the alerts: {String(monitoringError)}
+        </StatusError>
+      )}
+      {alerts?.map(({ name, on, summary }) => (
+        <Box key={`${name}/${on}`} mb={0.5}>
+          <StatusWarning>
+            <Link to="/monitoring">{on}</Link>: {summary ?? name}
+          </StatusWarning>
+        </Box>
+      ))}
       {infraProblems?.map(({ name, problem, level }) => {
         const Status = level === 'error' ? StatusError : StatusWarning;
         return (

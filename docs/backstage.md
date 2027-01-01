@@ -22,10 +22,13 @@ and the patched ingestor: `office-kubernetes/helm/backstage/README.md`.
 - **Machines:** the hosts with the VMs on them, all VMs with size, addresses and
   the Kubernetes node they run, and the other devices with an address.
 - **Network:** VLANs, networks of the VMs, floating IPs and certificates.
-- **DNS:** the names of the lab, to add, change and delete; whether they answer
-  and whether each DNS server has the last change.
+- **DNS:** the names of the lab, what each DNS server answers for them, and
+  whether something is there. Read-only.
 - **Storage:** volumes of apps and VMs.
 - **Databases:** PostgreSQL databases by owner, and all database servers.
+- **Monitoring:** firing alerts, load of the hosts over 24 hours, service checks
+  and links to the dashboards. Read from Prometheus through Grafana with a token
+  that can only view (`grafana-token.sh`). Alerts also show on the home page.
 - **Everything (catalog):** all workloads from the cluster; hosts, network
   devices, DNS and databases (`catalog/platform.yaml`); VMs, volumes, networks
   and load balancers from OpenStack (every 5 minutes, read-only user `portal`).
@@ -38,14 +41,13 @@ a `host-<name>` in `catalog/platform.yaml`.
 
 ## DNS
 
-The records are in Backstage's database (`backstage_plugin_infra`) and are
-edited on the page DNS. Every change raises the serial of its zone. The DNS
-servers fetch the zone files from `/api/infra/dns/zones/<zone>` with a token
-(`dns-token.sh`) and keep the last ones when Backstage is down; the module for
-that is `portal/dns-sync.nix` in the datacenter-lab repository.
+The zones are in the NixOS configuration of the DNS servers and are changed only
+there. The page DNS asks each server for the names listed under `zones` in the
+inventory (below) and shows what it answers. When a server has a higher serial
+than the inventory, the page says that new names may be missing: add them there
+and set the new `serial`.
 
-Names of apps come from their `HTTPRoute` and need no record. A website behind
-Caddy on the DNS VM needs a site there as well as a record here.
+Names of apps come from their `HTTPRoute` and need no record.
 
 ## Devices and VLANs
 
@@ -57,8 +59,7 @@ have internal addresses. After a change there:
 office-kubernetes/helm/backstage/inventory.sh ~/path/to/datacenter-lab/portal/inventory.json
 ```
 
-Commit and push the sealed file, then restart Backstage. The `zones` in it are
-only what a zone starts with when Backstage does not know it yet.
+Commit and push the sealed file, then restart Backstage.
 
 The checks run in the Backstage pod while someone has a page open, at most once
 a minute. A name is fine when it answers over HTTPS with a valid certificate

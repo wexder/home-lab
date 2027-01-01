@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Seals the inventory of the lab (VLANs, devices, first DNS records) for Backstage into
+# Seals the inventory of the lab (VLANs, devices, DNS names) for Backstage into
 # templates/inventory.yaml. It has internal addresses, so the source is not in
 # this public repository but in datacenter-lab, portal/inventory.json. Its
 # format: backstage/packages/backend/src/plugins/infra/inventory.ts.

@@ -99,7 +99,4 @@ it('shares an answer for a minute, but not an error', async () => {
   time = 61_000;
   await read();
   expect(load).toHaveBeenCalledTimes(3);
-  read.clear();
-  await read();
-  expect(load).toHaveBeenCalledTimes(4);
 });

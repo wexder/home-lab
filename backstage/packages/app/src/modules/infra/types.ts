@@ -131,32 +131,59 @@ export type Device = {
   up: boolean;
 };
 
-export type RecordInput = {
+export type DnsName = {
   zone: string;
-  /** Without the zone; "@" is the zone itself. */
+  /** Full name. */
   name: string;
-  type: 'A' | 'CNAME';
-  value: string;
   description: string;
+  /** Somebody asks https://<name>/, see NameCheck. */
   check: boolean;
-};
-
-export type DnsRecord = RecordInput & {
-  id: string;
-  warning?: string;
-  serial: number;
-  updatedBy?: string;
-  updatedAt: string;
+  /** Without addresses the server did not answer. */
+  answers: { server: string; addresses?: string[] }[];
 };
 
 export type Dns = {
-  records: DnsRecord[];
+  names: DnsName[];
   zones: {
     name: string;
-    serial: number;
+    /** Serial of the zone when the list of names was written. */
+    listedSerial: number;
     /** Without a serial the server did not answer. */
     servers: { name: string; serial?: number }[];
   }[];
+};
+
+/** Unix time in seconds, and the value. */
+export type Point = [number, number];
+
+export type HostUsage = {
+  name: string;
+  /** Percent, over the last 24 hours. */
+  cpu: Point[];
+  memory: Point[];
+  /** Percent of the root disk. */
+  disk?: number;
+  /** Hottest sensor in °C. */
+  temperature?: number;
+};
+
+export type Alert = {
+  name: string;
+  severity?: string;
+  /** Host, service or address. */
+  on: string;
+  summary?: string;
+  since: string;
+};
+
+export type Monitoring = Section<{
+  hosts: HostUsage[];
+  services: { name: string; up: boolean; available?: number }[];
+  alerts: Alert[];
+  dashboards: { uid: string; title: string; url: string }[];
+}> & {
+  /** False without a token for Grafana. */
+  configured: boolean;
 };
 
 export type InfraChecks = {

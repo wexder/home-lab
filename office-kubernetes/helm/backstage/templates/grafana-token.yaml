@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: backstage-grafana
+  namespace: backstage
+spec:
+  encryptedData:
+    GRAFANA_TOKEN: AgCbGXP5qAGzgJRsDzGMthYdvpAcoGABWLH5yiTv4F0i9NDtsTLJgLLcqSmWZxHwLkGr100k4BASsvjsRsSPto74FNDQ0wTOgCtQT1ClCqFqAs1LuQm3DtKKQlJ0VqPUzFQjlgN0sPDOrHogWY/AcBwTGyFUl0Ng5LkD9c1GCSzLRxZJuSU3bJksRlZCE9zYHOOzG4kn7csM80jnPdhvzLfkUILSQHrjGv9JG/xTaMNGsxJ1f1EWqE8gcHDV3uguGBgU2nCVYoVe/ROdeUyVgr8iUSL6zYiOqllYcyNx6UlRxOVqwYUlDWlhuj2FanV3OkA+D+npZPcIcIFqeIvyNcDEn2tZwaaQsgwyggpxODSuFIvSCDIclQ7C03aUNvNwuurFkdzUdh3HPYbw+AMxJaBqBc+OHvmLm3zALjyACpEaX3JZVomqH49gIQjXJ4BQAQpbWafOE2REszn786M8zOooi2IG8l/hA8z6jNEZcs8V61V0PLV6ubBSgf47jivbgAYx6xsDbAenzqzMVe6vmL8YWupUrL5f8uU9RvLIP10+SM5wsTdrWU7TbBfWg/blLLVh/BJTOtpRR2wHFKtZf07nholInTCuNO/1p/u8LUqsxRp1W3gl9hNvhLdjqKc7gKnZ9M3EapPm7I5MyiffU2P5Czi6UUL5w5jYVErrLusfmArZVdM7aIiRD25jRtF3BmB6uX9oB4z4EzN8ajaphtdX+Arfzc3JNmyc9xishlAKfU2JAIQsmIsz92bMQ2EM
+  template:
+    metadata:
+      name: backstage-grafana
+      namespace: backstage

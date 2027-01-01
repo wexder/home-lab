@@ -31,21 +31,22 @@ const inventorySchema = z.object({
       }),
     )
     .default([]),
-  /** Only what a zone starts with: later it is edited on the page DNS. */
+  /**
+   * Which names to ask the DNS servers for. The zones themselves are in the
+   * NixOS configuration of the servers.
+   */
   zones: z
     .array(
       z.object({
         name: z.string(),
+        /** Of the zone when this list was written; a newer one shows on the page. */
         serial: z.number(),
-        nameServers: z.array(z.string()),
         records: z.array(
           z.object({
             name: z.string(),
-            type: z.enum(['A', 'CNAME']).default('A'),
-            value: z.string(),
             description: z.string().default(''),
+            /** Ask https://<name>/ and report on the home page when it fails. */
             check: z.boolean().default(false),
-            warning: z.string().optional(),
           }),
         ),
       }),

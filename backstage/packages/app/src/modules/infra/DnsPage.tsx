@@ -1,13 +1,7 @@
 import { Content, Link } from '@backstage/core-components';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
 import Typography from '@material-ui/core/Typography';
-import AddIcon from '@material-ui/icons/Add';
-import DeleteIcon from '@material-ui/icons/DeleteOutline';
-import EditIcon from '@material-ui/icons/Edit';
 import { useState } from 'react';
-import { NameRow, toNameRows, zonesBehind } from './dns';
+import { addressesOf, stateOf, zonesBehind, zonesNotListed } from './dns';
 import { matches } from './infra';
 import {
   Card,
@@ -22,23 +16,10 @@ import {
   Section,
   State,
 } from './parts';
-import { DeleteDialog, RecordDialog } from './RecordDialog';
-import { Device, Dns, DnsRecord, NameCheck } from './types';
+import { Device, Dns, DnsName, NameCheck } from './types';
 import { useDns, useInfraChecks } from './useInfra';
 
 const PROBLEMS = 'Problems';
-
-function stateOf({ check, result, waitingFor }: NameRow): {
-  level: Level;
-  text: string;
-} {
-  if (waitingFor.length) {
-    return { level: 'warning', text: `Waiting for ${waitingFor.join(', ')}` };
-  }
-  if (!check) return { level: 'unknown', text: 'Not checked' };
-  if (!result) return { level: 'unknown', text: 'Checking…' };
-  return { level: result.level, text: result.problem ?? 'Answers' };
-}
 
 const APP_COLUMNS: Column<NameCheck>[] = [
   {
@@ -62,7 +43,7 @@ const APP_COLUMNS: Column<NameCheck>[] = [
 const ServerCard = ({ server, dns }: { server: Device; dns?: Dns }) => {
   const behind = zonesBehind(dns, server.name);
   let level: Level = 'ok';
-  let text = 'Has all changes';
+  let text = 'Answers';
   if (!server.up) {
     level = 'error';
     text = 'Does not answer';
@@ -71,7 +52,7 @@ const ServerCard = ({ server, dns }: { server: Device; dns?: Dns }) => {
     text = 'Checking…';
   } else if (behind.length) {
     level = 'warning';
-    text = `Does not have the last change of ${behind.join(', ')} yet`;
+    text = `Has an older version of ${behind.join(', ')} than another server`;
   }
   return (
     <Card broken={!server.up}>
@@ -88,73 +69,49 @@ const ServerCard = ({ server, dns }: { server: Device; dns?: Dns }) => {
   );
 };
 
-/** The names of the lab: edit them, and see whether something answers. */
+/** The names of the lab, and whether something answers. Read-only: NixOS has them. */
 export const DnsPage = () => {
   const checks = useInfraChecks();
-  const dns = useDns(checks.refresh);
+  const dns = useDns();
   const [text, setText] = useState('');
   const [only, setOnly] = useState<string>();
   const [appText, setAppText] = useState('');
-  const [editing, setEditing] = useState<DnsRecord | 'new'>();
-  const [deleting, setDeleting] = useState<DnsRecord>();
 
-  const rows = toNameRows(dns.value, checks.value);
-  const countIn = (zone: string) => rows.filter(r => r.zone === zone).length;
-  // The one with the most names first: it is the default for a new one.
-  const zones = (dns.value?.zones.map(z => z.name) ?? []).sort(
-    (a, b) => countIn(b) - countIn(a),
-  );
+  const names = dns.value?.names ?? [];
+  const notListed = zonesNotListed(dns.value);
+  const state = (name: DnsName) =>
+    stateOf(
+      name,
+      checks.value?.names.find(n => n.name === name.name && !n.namespace),
+    );
   const apps = checks.value?.names.filter(n => n.namespace) ?? [];
-  const isProblem = (row: NameRow) =>
-    ['warning', 'error'].includes(stateOf(row).level);
+  const isProblem = (name: DnsName) =>
+    ['warning', 'error'].includes(state(name).level);
 
-  const columns: Column<NameRow>[] = [
+  const columns: Column<DnsName>[] = [
     {
       title: 'Name',
       whole: true,
       render: row => {
-        const { level, text: label } = stateOf(row);
+        const { level, text: label } = state(row);
         return (
           <State level={level} label={label}>
             {row.check ? (
-              <Link to={`https://${row.fullName}`}>{row.fullName}</Link>
+              <Link to={`https://${row.name}`}>{row.name}</Link>
             ) : (
-              row.fullName
+              row.name
             )}
           </State>
         );
       },
     },
-    { title: 'Leads to', whole: true, render: ({ value }) => value },
-    { title: 'What it is', render: ({ description }) => description || '–' },
-    { title: 'State', whole: true, render: row => stateOf(row).text },
     {
-      title: 'Edit',
+      title: 'Leads to',
       whole: true,
-      align: 'right',
-      render: row => (
-        <>
-          <Tooltip title="Edit">
-            <IconButton
-              size="small"
-              aria-label={`Edit ${row.fullName}`}
-              onClick={() => setEditing(row)}
-            >
-              <EditIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Delete">
-            <IconButton
-              size="small"
-              aria-label={`Delete ${row.fullName}`}
-              onClick={() => setDeleting(row)}
-            >
-              <DeleteIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        </>
-      ),
+      render: row => addressesOf(row).join(', ') || '–',
     },
+    { title: 'What it is', render: ({ description }) => description || '–' },
+    { title: 'State', whole: true, render: row => state(row).text },
   ];
 
   return (
@@ -166,38 +123,32 @@ export const DnsPage = () => {
       {dns.value && (
         <Section
           title="Names"
-          hint="The DNS servers fetch changes from here."
-          action={
-            zones.length > 0 && (
-              <Button
-                color="primary"
-                variant="contained"
-                startIcon={<AddIcon />}
-                onClick={() => setEditing('new')}
-              >
-                Add name
-              </Button>
-            )
+          hint={
+            notListed.length
+              ? `${notListed.join(
+                  ', ',
+                )} changed since this list of names was written: new names may be missing.`
+              : 'What the DNS servers answer now. The names are set in their NixOS configuration.'
           }
         >
           <Filter
             label="Name, address or purpose"
             text={text}
             onText={setText}
-            options={[...zones, PROBLEMS]}
+            options={[...dns.value.zones.map(z => z.name), PROBLEMS]}
             selected={only}
             onSelect={setOnly}
           />
           <DataTable
             label="Names"
             columns={columns}
-            rowKey={row => row.id}
-            empty={rows.length ? 'No name matches.' : 'No names yet.'}
-            rows={rows.filter(
+            rowKey={row => row.name}
+            empty={names.length ? 'No name matches.' : 'No names yet.'}
+            rows={names.filter(
               row =>
                 (!only ||
                   (only === PROBLEMS ? isProblem(row) : row.zone === only)) &&
-                matches(text, row.fullName, row.value, row.description),
+                matches(text, row.name, row.description, ...addressesOf(row)),
             )}
           />
         </Section>
@@ -231,21 +182,6 @@ export const DnsPage = () => {
             />
           </Section>
         </>
-      )}
-      {editing && (
-        <RecordDialog
-          record={editing === 'new' ? undefined : editing}
-          zones={zones}
-          onSave={dns.save}
-          onClose={() => setEditing(undefined)}
-        />
-      )}
-      {deleting && (
-        <DeleteDialog
-          record={deleting}
-          onDelete={dns.remove}
-          onClose={() => setDeleting(undefined)}
-        />
       )}
     </Content>
   );

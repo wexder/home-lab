@@ -3,10 +3,10 @@ import {
   fetchApiRef,
   useApi,
 } from '@backstage/core-plugin-api';
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import useAsyncFn from 'react-use/esm/useAsyncFn';
 import useInterval from 'react-use/esm/useInterval';
-import { Dns, InfraChecks, InfraState, RecordInput } from './types';
+import { Dns, InfraChecks, InfraState, Monitoring } from './types';
 
 const REFRESH_MS = 60 * 1000;
 
@@ -29,41 +29,14 @@ function useInfra<T>(path: string) {
     if (!document.hidden) refresh();
   }, REFRESH_MS);
 
-  return { value, error, refresh };
+  return { value, error };
 }
 
-/** Names with their DNS servers, and how to change them. */
-export function useDns(onChange: () => void) {
-  const discoveryApi = useApi(discoveryApiRef);
-  const { fetch } = useApi(fetchApiRef);
-  const { value, error, refresh } = useInfra<Dns>('dns');
+/** What the DNS servers answer. */
+export const useDns = () => useInfra<Dns>('dns');
 
-  const send = useCallback(
-    async (method: string, id?: string, body?: RecordInput) => {
-      const url = `${await discoveryApi.getBaseUrl('infra')}/dns/records`;
-      const response = await fetch(id ? `${url}/${id}` : url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: body && JSON.stringify(body),
-      });
-      if (!response.ok) {
-        const answer = await response.json().catch(() => undefined);
-        throw new Error(answer?.error?.message ?? `HTTP ${response.status}`);
-      }
-      await refresh();
-      onChange();
-    },
-    [discoveryApi, fetch, refresh, onChange],
-  );
-
-  return {
-    value,
-    error,
-    save: (input: RecordInput, id?: string) =>
-      send(id ? 'PUT' : 'POST', id, input),
-    remove: (id: string) => send('DELETE', id),
-  };
-}
+/** Alerts, load of the hosts and dashboards, from Grafana. */
+export const useMonitoring = () => useInfra<Monitoring>('monitoring');
 
 /** VMs, networks, volumes and databases. */
 export const useInfraState = () => useInfra<InfraState>('state');

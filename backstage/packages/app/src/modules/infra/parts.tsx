@@ -32,7 +32,12 @@ const useStyles = makeStyles(theme => ({
     '& tbody tr:last-child td': { borderBottom: 'none' },
     '& th': { whiteSpace: 'nowrap' },
     // Rather scroll than break an address or a name in the middle.
-    '& td': { wordBreak: 'normal', overflowWrap: 'normal' },
+    '& td': {
+      wordBreak: 'normal',
+      overflowWrap: 'normal',
+      // The value under the pointer is above its small chart.
+      overflow: 'visible',
+    },
   },
   whole: { whiteSpace: 'nowrap' },
   grid: {

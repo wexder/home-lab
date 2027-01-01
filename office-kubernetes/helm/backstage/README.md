@@ -59,13 +59,13 @@ templates cannot open pull requests.
 and seals it into `templates/openstack-login.yaml`. Commit, push, restart
 Backstage. Without the Secret the catalog just has no OpenStack entities.
 
-## DNS token
+## Grafana token (page Monitoring)
 
-`dns-token.sh` seals a new random token into `templates/dns-token.yaml`. The DNS
-servers need it to fetch their zones (`docs/backstage.md`, "DNS"). Without the
-Secret nobody can fetch them, and the servers keep what they have.
+`grafana-token.sh` (it says where to create the token) seals a token of a
+service account with the role Viewer into `templates/grafana-token.yaml`.
+Commit, push, restart Backstage. Without the Secret the page is empty.
 
-## Inventory (VLANs, devices, first DNS records)
+## Inventory (VLANs, devices, DNS names)
 
 `inventory.sh <datacenter-lab>/portal/inventory.json` seals it into
 `templates/inventory.yaml`. Commit, push, restart Backstage. Without the Secret

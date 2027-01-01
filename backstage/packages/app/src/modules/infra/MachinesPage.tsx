@@ -3,6 +3,7 @@ import Typography from '@material-ui/core/Typography';
 import { makeStyles } from '@material-ui/core/styles';
 import { useState } from 'react';
 import { errorsOf, matches, sumSizes, toVmRows, VmRow } from './infra';
+import { describeLoad } from './monitoring';
 import {
   Card,
   CardGrid,
@@ -15,7 +16,7 @@ import {
   State,
 } from './parts';
 import { Device } from './types';
-import { useInfraChecks, useInfraState } from './useInfra';
+import { useInfraChecks, useInfraState, useMonitoring } from './useInfra';
 
 const useStyles = makeStyles(theme => ({
   name: { fontSize: '1.05rem', fontWeight: 600 },
@@ -86,6 +87,7 @@ export const MachinesPage = () => {
   const classes = useStyles();
   const state = useInfraState();
   const checks = useInfraChecks();
+  const usage = useMonitoring().value?.data?.hosts;
   const [text, setText] = useState('');
   const [project, setProject] = useState<string>();
 
@@ -110,6 +112,7 @@ export const MachinesPage = () => {
             {hosts.map(host => {
               const own = vms.filter(vm => vm.host === host.name);
               const { vcpus, ram } = sumSizes(own);
+              const load = usage?.find(h => h.name === host.name);
               return (
                 <Card key={host.name} broken={!host.up}>
                   <Typography component="h3" className={classes.name}>
@@ -126,6 +129,11 @@ export const MachinesPage = () => {
                   <Typography variant="body2" color="textSecondary">
                     {host.address}
                   </Typography>
+                  {load && (
+                    <Typography variant="body2">
+                      {describeLoad(load)}
+                    </Typography>
+                  )}
                   {own.length > 0 && (
                     <ul className={classes.vms}>
                       {own.map(vm => (

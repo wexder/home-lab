@@ -11,31 +11,26 @@ import {
 } from '../../modules/openstack/client';
 import { findHost, nameServers } from '../../modules/openstack/entities';
 import { checkName, checkPort } from './checks';
-import { dnsRouter, ZONE_FILES } from './dns';
+import { fullName, readDns } from './dns';
 import { parseInventory } from './inventory';
 import { getInCluster, listRoutes, readCluster } from './kubernetes';
-import { fullName, RecordStore } from './records';
+import { Grafana, readMonitoring } from './monitoring';
 
 const CACHE_MS = 60_000;
 
 /** Everyone who looks within a minute gets the same answer. */
 export function cached<T>(load: () => Promise<T>, now = Date.now) {
   let last: { since: number; value: Promise<T> } | undefined;
-  const read = () => {
+  return () => {
     if (!last || now() - last.since > CACHE_MS) {
-      const entry = { since: now(), value: load() };
-      last = entry;
+      last = { since: now(), value: load() };
       // Do not keep an error.
-      entry.value.catch(() => {
-        if (last === entry) last = undefined;
+      last.value.catch(() => {
+        last = undefined;
       });
     }
     return last.value;
   };
-  read.clear = () => {
-    last = undefined;
-  };
-  return read;
 }
 
 /** One source being down must not hide the others. */
@@ -52,25 +47,19 @@ async function section<T>(
   }
 }
 
-/** API behind the pages Machines, Network, DNS, Storage and Databases. */
+/** Read-only API behind the pages Machines, Network, DNS, Storage, Databases and Monitoring. */
 export default createBackendPlugin({
   pluginId: 'infra',
   register(reg) {
     reg.registerInit({
       deps: {
         config: coreServices.rootConfig,
-        database: coreServices.database,
         http: coreServices.httpRouter,
-        httpAuth: coreServices.httpAuth,
         logger: coreServices.logger,
       },
-      async init({ config, database, http, httpAuth, logger }) {
+      async init({ config, http, logger }) {
         const inventory = parseInventory(
           config.getOptionalString('homelab.inventory'),
-        );
-        const store = await RecordStore.create(
-          await database.getClient(),
-          inventory.zones,
         );
         const credentials = readCredentials(config);
         const hosts = config.getOptionalStringArray('openstack.hosts') ?? [];
@@ -133,10 +122,9 @@ export default createBackendPlugin({
         });
 
         const checks = cached(async () => {
-          const [routes, records] = await Promise.all([
-            section('the routes', logger, () => listRoutes(getInCluster)),
-            store.records(),
-          ]);
+          const routes = await section('the routes', logger, () =>
+            listRoutes(getInCluster),
+          );
           const names = [
             ...(routes.data ?? []).map(route => ({
               name: route.name,
@@ -144,13 +132,15 @@ export default createBackendPlugin({
               namespace: route.namespace,
               watch: true,
             })),
-            ...records
-              .filter(r => r.check)
-              .map(r => ({
-                name: fullName(r.zone, r.name),
-                description: r.description,
-                watch: true,
-              })),
+            ...inventory.zones.flatMap(zone =>
+              zone.records
+                .filter(r => r.check)
+                .map(r => ({
+                  name: fullName(zone.name, r.name),
+                  description: r.description,
+                  watch: true,
+                })),
+            ),
           ];
           const [checkedNames, devices] = await Promise.all([
             Promise.all(
@@ -171,6 +161,25 @@ export default createBackendPlugin({
           };
         });
 
+        const dns = cached(() =>
+          readDns(
+            inventory.zones,
+            inventory.devices.filter(d => d.kind === 'dns'),
+          ),
+        );
+
+        const grafanaUrl = config.getOptionalString('homelab.grafana.url');
+        const grafanaToken = config.getOptionalString('homelab.grafana.token');
+        const grafana =
+          grafanaUrl && grafanaToken
+            ? new Grafana(grafanaUrl, grafanaToken)
+            : undefined;
+        const monitoring = cached(async () => ({
+          configured: !!grafana,
+          ...(grafana &&
+            (await section('Grafana', logger, () => readMonitoring(grafana)))),
+        }));
+
         // These need a login: that is the default of Backstage's router.
         const router = Router();
         router.get('/state', async (_, res) => {
@@ -179,18 +188,13 @@ export default createBackendPlugin({
         router.get('/checks', async (_, res) => {
           res.json(await checks());
         });
-        router.use(
-          dnsRouter({
-            store,
-            servers: inventory.devices.filter(d => d.kind === 'dns'),
-            token: config.getOptionalString('homelab.dnsToken'),
-            httpAuth,
-            logger,
-            onChange: checks.clear,
-          }),
-        );
+        router.get('/dns', async (_, res) => {
+          res.json(await dns());
+        });
+        router.get('/monitoring', async (_, res) => {
+          res.json(await monitoring());
+        });
         http.use(router);
-        http.addAuthPolicy({ path: ZONE_FILES, allow: 'unauthenticated' });
       },
     });
   },

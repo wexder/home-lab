@@ -6,6 +6,7 @@ import {
 import DatabasesIcon from '@material-ui/icons/TableChart';
 import DnsIcon from '@material-ui/icons/Language';
 import MachinesIcon from '@material-ui/icons/Dns';
+import MonitoringIcon from '@material-ui/icons/Timeline';
 import NetworkIcon from '@material-ui/icons/DeviceHub';
 import StorageIcon from '@material-ui/icons/Storage';
 
@@ -16,6 +17,7 @@ const routes = {
   dns: createRouteRef(),
   storage: createRouteRef(),
   databases: createRouteRef(),
+  monitoring: createRouteRef(),
 };
 
 const machinesPage = PageBlueprint.make({
@@ -73,9 +75,27 @@ const databasesPage = PageBlueprint.make({
   },
 });
 
+const monitoringPage = PageBlueprint.make({
+  name: 'monitoring',
+  params: {
+    path: '/monitoring',
+    routeRef: routes.monitoring,
+    title: 'Monitoring',
+    icon: <MonitoringIcon fontSize="inherit" />,
+    loader: () => import('./MonitoringPage').then(m => <m.MonitoringPage />),
+  },
+});
+
 /** What the apps run on; data from the backend plugin of the same name. */
 export const infraPlugin = createFrontendPlugin({
   pluginId: 'infra',
-  extensions: [machinesPage, networkPage, dnsPage, storagePage, databasesPage],
+  extensions: [
+    machinesPage,
+    networkPage,
+    dnsPage,
+    storagePage,
+    databasesPage,
+    monitoringPage,
+  ],
   routes,
 });

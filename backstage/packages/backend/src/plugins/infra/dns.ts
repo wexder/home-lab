@@ -1,108 +1,73 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
-import type {
-  HttpAuthService,
-  LoggerService,
-} from '@backstage/backend-plugin-api';
-import { NotAllowedError } from '@backstage/errors';
-import express from 'express';
-import Router from 'express-promise-router';
-import { fullName, readSerial, RecordStore } from './records';
+import { Resolver } from 'node:dns/promises';
+import type { Inventory } from './inventory';
 
-/** The DNS servers read their zones here, with a token instead of a login. */
-export const ZONE_FILES = '/dns/zones';
+type Server = { name: string; address: string };
 
-const digest = (text: string) => createHash('sha256').update(text).digest();
+/** Absent addresses: the server did not answer. None: it has no such name. */
+export type Answer = { server: string; addresses?: string[] };
 
-export function isToken(
-  header: string | undefined,
-  token: string | undefined,
-): boolean {
-  return (
-    !!token &&
-    !!header &&
-    timingSafeEqual(digest(header), digest(`Bearer ${token}`))
-  );
+export function fullName(zone: string, name: string): string {
+  return name === '@' ? zone : `${name}.${zone}`;
 }
 
-type Options = {
-  store: RecordStore;
-  servers: { name: string; address: string }[];
-  token?: string;
-  httpAuth: HttpAuthService;
-  logger: LoggerService;
-  onChange: () => void;
-};
+function ask(server: Server): Resolver {
+  const resolver = new Resolver({ timeout: 2_000, tries: 2 });
+  resolver.setServers([server.address]);
+  return resolver;
+}
 
-export function dnsRouter({
-  store,
-  servers,
-  token,
-  httpAuth,
-  logger,
-  onChange,
-}: Options) {
-  const router = Router();
-  router.use(express.json());
+async function readAddresses(server: Server, name: string): Promise<Answer> {
+  try {
+    const addresses = await ask(server).resolve4(name);
+    return { server: server.name, addresses: addresses.sort() };
+  } catch (error: any) {
+    const missing = ['ENOTFOUND', 'ENODATA'].includes(error?.code);
+    return { server: server.name, addresses: missing ? [] : undefined };
+  }
+}
 
-  router.get(`${ZONE_FILES}/:zone`, async (req, res) => {
-    if (!isToken(req.header('authorization'), token)) {
-      throw new NotAllowedError('Wrong token');
-    }
-    res.type('text/plain').send(await store.file(req.params.zone));
-  });
+async function readSerial(server: Server, zone: string) {
+  try {
+    return (await ask(server).resolveSoa(zone)).serial;
+  } catch {
+    return undefined;
+  }
+}
 
-  router.get('/dns', async (_, res) => {
-    const [zones, records] = await Promise.all([
-      store.zones(),
-      store.records(),
-    ]);
-    res.json({
-      records,
-      zones: await Promise.all(
-        zones.map(async ({ name, serial }) => ({
-          name,
-          serial,
-          servers: await Promise.all(
-            servers.map(async server => ({
-              name: server.name,
-              serial: await readSerial(server.address, name),
-            })),
-          ),
-        })),
+/**
+ * What each DNS server answers now. The zones themselves are in the NixOS
+ * configuration of the servers; the inventory only knows which names to ask.
+ */
+export async function readDns(zones: Inventory['zones'], servers: Server[]) {
+  const [states, names] = await Promise.all([
+    Promise.all(
+      zones.map(async ({ name, serial }) => ({
+        name,
+        listedSerial: serial,
+        servers: await Promise.all(
+          servers.map(async server => ({
+            name: server.name,
+            serial: await readSerial(server, name),
+          })),
+        ),
+      })),
+    ),
+    Promise.all(
+      zones.flatMap(zone =>
+        zone.records.map(async ({ name, description, check }) => {
+          const full = fullName(zone.name, name);
+          return {
+            zone: zone.name,
+            name: full,
+            description,
+            check,
+            answers: await Promise.all(
+              servers.map(server => readAddresses(server, full)),
+            ),
+          };
+        }),
       ),
-    });
-  });
-
-  const userOf = async (req: express.Request) =>
-    (await httpAuth.credentials(req, { allow: ['user'] })).principal
-      .userEntityRef;
-
-  router.post('/dns/records', async (req, res) => {
-    const user = await userOf(req);
-    const id = await store.add(req.body, user);
-    logger.info(`${user} added a DNS name`, { id });
-    onChange();
-    res.status(201).json({ id });
-  });
-
-  router.put('/dns/records/:id', async (req, res) => {
-    const user = await userOf(req);
-    await store.change(req.params.id, req.body, user);
-    logger.info(`${user} changed a DNS name`, { id: req.params.id });
-    onChange();
-    res.status(204).end();
-  });
-
-  router.delete('/dns/records/:id', async (req, res) => {
-    const user = await userOf(req);
-    const record = await store.remove(req.params.id);
-    if (record) {
-      const name = fullName(record.zone, record.name);
-      logger.info(`${user} deleted the DNS name ${name}`);
-      onChange();
-    }
-    res.status(204).end();
-  });
-
-  return router;
+    ),
+  ]);
+  return { zones: states, names };
 }
